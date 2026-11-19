@@ -1,47 +1,41 @@
 "use client";
+
 import { Apifetch } from "@/lib/apifetch";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useState, useCallback } from "react";
 
 export const userAuthContext = createContext();
 
 export function Authprovider({ children }) {
-
-  
   const [user, setUser] = useState(null);
-  const [loading,setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
-  async function checkAuth() {
-      try{
-    const response = await Apifetch("auth/me", {
-      method: "GET",
-    });
+  const checkAuth = useCallback(async () => {
+    try {
+      const response = await Apifetch("auth/me", {
+        method: "GET",
+      });
 
-    const data = await response.json();
+      if (!response.ok) {
+        setUser(null);
+        return;
+      }
 
-    if (!response.ok) {
-      console.log("Something went wrong");
-      return;
+      const data = await response.json();
+      setUser(data.User || data.user || null);
+    } catch (err) {
+      console.error("Auth check failed:", err);
+      setUser(null);
+    } finally {
+      setLoading(false);
     }
-
-    setUser(data.User);
-}catch(err){
-  console.log(err);
-}finally{
-  setLoading(false);
-}
-
-
-
-  }
-
-  useEffect(() => {
-    console.log("Use effect chla kya?");
-
-    checkAuth();
   }, []);
 
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
   return (
-    <userAuthContext.Provider value={{ user,loading }}>
+    <userAuthContext.Provider value={{ user, setUser, loading, checkAuth }}>
       {children}
     </userAuthContext.Provider>
   );

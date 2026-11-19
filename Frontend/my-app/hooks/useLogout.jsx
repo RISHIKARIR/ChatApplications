@@ -1,8 +1,7 @@
 import { useRouter } from "next/navigation";
-import React from "react";
 import { toast } from "sonner";
 import { useContext } from "react";
-import { SocketContext } from "../../my-app/app/context/socketContext";
+import { SocketContext } from "../app/context/socketContext";
 import { Apifetch } from "../lib/apifetch";
 
 function useLogout() {
@@ -10,15 +9,24 @@ function useLogout() {
   const { disconnectSocket } = useContext(SocketContext);
 
   const logout = async () => {
-    disconnectSocket();
+    try {
+      if (disconnectSocket) {
+        disconnectSocket();
+      }
 
-    const response = await Apifetch("auth/logout", {
-      method: "POST"
-    });
+      const response = await Apifetch("auth/logout", {
+        method: "POST",
+      });
 
-    if (response.ok) {
-      router.push("/login");
-      toast.success("Logout successfull");
+      if (response.ok) {
+        toast.success("Logout successful");
+        router.push("/login");
+      } else {
+        toast.error("Logout failed");
+      }
+    } catch (err) {
+      console.error("Logout error:", err);
+      toast.error("Logout failed");
     }
   };
 

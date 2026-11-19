@@ -1,56 +1,33 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect, useContext } from "react";
 import {
-  ArrowLeft,
-  CreditCard,
   Filter,
-  Plus,
   Search,
   Trash2,
   Upload,
   User,
-  Mail,
   SquarePen,
 } from "lucide-react";
 import { Apifetch } from "../../../lib/apifetch";
 import { toast } from "sonner";
-import { useContext } from "react";
 import { userAuthContext } from "../../context/authContext";
 import { profileUser } from "../../config/profile";
 import { Spinner } from "@/components/ui/spinner";
 import { useImageUpload } from "../../../hooks/usePreviewImage";
 
-function page() {
-  
+function ProfilePage() {
   const { user, loading } = useContext(userAuthContext);
 
-  if (loading) {
-    return (
-      <div className="h-screen w-screen bg-black flex flex-col justify-center items-center ">
-        <Spinner className="size-10 text-white  " />
-        <h1 className="text-white mt-2 ml-3">Loading...</h1>
-      </div>
-    );
-  }
+  const { preview, uploadRef, previewImage, removeImage } = useImageUpload(
+    user?.user_image
+  );
 
-
-
-
-
-  const {preview, uploadRef, previewImage, removeImage } =
-    useImageUpload(user?.user_image);
-
-
-
-
-
-  
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [form, setFormData] = useState({
     name: user?.name || "",
     email: user?.email || "",
-    image: "",
+    image: null,
   });
 
   const [saveForm, setSaveForm] = useState({
@@ -59,68 +36,80 @@ function page() {
     image: user?.user_image || "",
   });
 
-  const [notAllowed, setnotAllowed] = useState(true);
+  const [notAllowed, setNotAllowed] = useState(true);
   const [saveLoading, setSaveLoading] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || "",
+        email: user.email || "",
+        image: null,
+      });
+      setSaveForm({
+        name: user.name || "",
+        email: user.email || "",
+        image: user.user_image || "",
+      });
+    }
+  }, [user]);
 
   const userArray = profileUser(user);
 
-
-
-
-
-  function setPreviewImage(file){
-    setnotAllowed(false);
-    setFormData((prev) => {
-      return {
-        ...prev,
-        image: file,
-      };
-    });
-
-    setSaveForm((prev) => {
-      return {
-        ...prev,
-        image: file,
-      };
-    });
+  if (loading) {
+    return (
+      <div className="flex h-screen w-screen flex-col items-center justify-center bg-black">
+        <Spinner className="size-10 text-white" />
+        <h1 className="ml-3 mt-2 text-white">Loading...</h1>
+      </div>
+    );
   }
 
-  function handlePrevChanges(e, item) {
-    setFormData((prev) => {
-      return {
-        ...prev,
-        [item.name]: e.target.value,
-      };
-    });
+  function handleFileChange(file) {
+    setNotAllowed(false);
+    setFormData((prev) => ({
+      ...prev,
+      image: file,
+    }));
+    setSaveForm((prev) => ({
+      ...prev,
+      image: file,
+    }));
+  }
+
+  function handleFieldInputChange(e, item) {
+    const val = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      [item.name]: val,
+    }));
   }
 
   function saveFieldChanges(item) {
-    setSaveForm((prev) => {
-      return {
-        ...prev,
-        [item.name]: form[item.name],
-      };
-    });
+    const newFieldVal = form[item.name];
+    const updatedSaveForm = {
+      ...saveForm,
+      [item.name]: newFieldVal,
+    };
+    setSaveForm(updatedSaveForm);
 
-    console.log(saveForm, "fuhfuifubu");
-    if (saveForm.name == user.name && saveForm.email == user.email) {
-      setnotAllowed(true);
-    } else {
-      setnotAllowed(false);
-    }
+    const hasChanged =
+      updatedSaveForm.name !== (user?.name || "") ||
+      updatedSaveForm.email !== (user?.email || "") ||
+      Boolean(updatedSaveForm.image instanceof File);
+
+    setNotAllowed(!hasChanged);
+    setEditing(null);
   }
-
-  console.log(saveForm, "ojfiohi");
-
-
-
 
   async function saveChanges() {
     try {
-      setnotAllowed(true);
+      setNotAllowed(true);
       setSaveLoading(true);
       const formdata = new FormData();
-      formdata.append("image", saveForm.image);
+      if (saveForm.image instanceof File) {
+        formdata.append("image", saveForm.image);
+      }
       formdata.append("email", saveForm.email);
       formdata.append("name", saveForm.name);
 
@@ -130,23 +119,25 @@ function page() {
       });
 
       if (!response.ok) {
-        toast.error("Profile not updated");
+        const errorData = await response.json().catch(() => ({}));
+        toast.error(errorData.message || "Profile not updated");
+        setNotAllowed(false);
         return;
       }
 
-      toast.success("Profile updated succesfully");
+      toast.success("Profile updated successfully");
     } catch (err) {
-      toast.error(err);
-      console.log(err, "error haiiii");
+      toast.error(err?.message || "Something went wrong");
+      setNotAllowed(false);
     } finally {
       setSaveLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#222126] flex justify-center text-white ">
-      <div className="mx-auto flex items-center justify-center w-full  rounded-2xl border border-white/5 bg-[#0d0b10] shadow-2xl shadow-black/30">
-        <main className="min-w-0  justify-center bg-[#0d0b10]">
+    <div className="flex min-h-screen justify-center bg-[#222126] text-white">
+      <div className="mx-auto flex w-full items-center justify-center rounded-2xl border border-white/5 bg-[#0d0b10] shadow-2xl shadow-black/30">
+        <main className="min-w-0 justify-center bg-[#0d0b10]">
           {/* Top Bar */}
           <div className="flex flex-col items-center gap-4 border-b border-white/5 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3">
@@ -170,7 +161,7 @@ function page() {
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
                 />
                 <input
-                  type=""
+                  type="text"
                   placeholder="Search..."
                   className="h-9 w-full rounded-md border border-white/5 bg-[#25222b] pl-9 pr-12 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-[#6d35ff]/60"
                 />
@@ -179,7 +170,10 @@ function page() {
                 </span>
               </div>
 
-              <button className="flex h-9 items-center justify-center gap-2 rounded-md border border-white/5 bg-[#272530] px-4 text-sm font-semibold text-white transition hover:bg-[#322f3c]">
+              <button
+                type="button"
+                className="flex h-9 items-center justify-center gap-2 rounded-md border border-white/5 bg-[#272530] px-4 text-sm font-semibold text-white transition hover:bg-[#322f3c]"
+              >
                 <Filter size={15} />
                 Filter
               </button>
@@ -192,18 +186,15 @@ function page() {
               {/* Profile Upload */}
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[#2b2934]">
-                  {/* image space */}
-
-                {console.log(preview,"fofifoifjofijfoijfoi")}
-
-                  {(preview || user?.user_image) ? (
+                  {preview || user?.user_image ? (
                     <img
                       src={preview || user?.user_image}
-                      className="flex h-full w-full items-center justify-center text-xl font-bold text-zinc-500"
-                    ></img>
+                      alt="Profile"
+                      className="flex h-full w-full object-cover text-xl font-bold text-zinc-500"
+                    />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-500 text-xl font-bold text-zinc-900">
-                      <p> {user?.name.charAt(0)} </p>
+                      <p>{user?.name?.charAt(0) || "U"}</p>
                     </div>
                   )}
                 </div>
@@ -219,8 +210,9 @@ function page() {
 
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
+                      type="button"
                       onClick={() => {
-                        uploadRef.current.click();
+                        uploadRef.current?.click();
                       }}
                       className="flex h-8 items-center gap-2 rounded-md bg-[#2a2731] px-3 text-xs font-semibold text-zinc-100 transition hover:bg-[#34313d]"
                     >
@@ -230,22 +222,27 @@ function page() {
                     <input
                       name="upload"
                       type="file"
+                      accept="image/*"
                       className="hidden"
                       ref={uploadRef}
                       onChange={(e) => {
-                        previewImage(e);
-                        setPreviewImage(e.target.files[0]);
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          previewImage(e);
+                          handleFileChange(file);
+                        }
                       }}
-                    ></input>
+                    />
 
                     <button
-                      disabled={preview == null}
+                      type="button"
+                      disabled={preview == null && !user?.user_image}
                       name="remove"
                       onClick={() => {
                         removeImage();
-                        setPreviewImage(e.target.files[0]);
+                        handleFileChange(null);
                       }}
-                      className="flex h-8 items-center disabled:text-red-400/50  gap-2 rounded-md bg-[#2a2731] px-3 text-xs font-semibold text-red-400 transition enabled:hover:bg-red-500/10"
+                      className="flex h-8 items-center gap-2 rounded-md bg-[#2a2731] px-3 text-xs font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
                     >
                       <Trash2 size={13} />
                       Remove Profile
@@ -261,42 +258,48 @@ function page() {
                     const isEditing = editing === idx;
 
                     return (
-                      <div key={idx}>
-                        <div className="flex font-medium gap-5 text-xs">
+                      <div key={item.name || idx}>
+                        <div className="flex gap-5 text-xs font-medium">
                           <label className="mb-2 flex items-center text-xs font-medium text-zinc-500">
                             {item.icon}
                           </label>
 
-                          <div className="flex font-medium gap-1 text-xs flex-col">
+                          <div className="flex flex-col gap-1 text-xs font-medium">
                             {item.label}
 
                             {isEditing ? (
                               <div>
                                 <input
                                   className="h-10 w-full rounded-md border border-white/5 bg-[#24212a] px-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-[#6d35ff]/60"
-                                  placeholder="Enter the name"
-                                  defaultValue={""}
+                                  placeholder={`Enter ${item.label.toLowerCase()}`}
+                                  value={form[item.name] || ""}
                                   name={item.name}
-                                  // value={saveForm[item.name]}
                                   onChange={(e) => {
-                                    handlePrevChanges(e, item);
+                                    handleFieldInputChange(e, item);
                                   }}
-                                ></input>
-                                <div className="flex my-3 gap-3">
+                                />
+                                <div className="my-3 flex gap-3">
                                   <button
-                                    disabled={form[item.name].trim() == ""}
-                                    className="p-2 bg-[#6d35ff] disabled:bg-[#6d35ff]/60   border rounded-lg"
+                                    type="button"
+                                    disabled={
+                                      !form[item.name] ||
+                                      form[item.name].trim() === ""
+                                    }
+                                    className="rounded-lg border bg-[#6d35ff] p-2 disabled:bg-[#6d35ff]/60"
                                     onClick={() => {
-                                      setEditing(null);
                                       saveFieldChanges(item);
                                     }}
                                   >
-                                    {" "}
-                                    Save{" "}
+                                    Save
                                   </button>
                                   <button
-                                    className="p-2 bg-transparent border rounded-lg"
+                                    type="button"
+                                    className="rounded-lg border bg-transparent p-2"
                                     onClick={() => {
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        [item.name]: saveForm[item.name],
+                                      }));
                                       setEditing(null);
                                     }}
                                   >
@@ -305,14 +308,19 @@ function page() {
                                 </div>
                               </div>
                             ) : (
-                              <div className="flex gap-5 ">
+                              <div className="flex items-center gap-5">
                                 <p className="text-xs font-medium">
-                                  {saveForm[item.name].trim() !== ""
+                                  {saveForm[item.name]?.trim() !== ""
                                     ? saveForm[item.name]
-                                    : item.user}
+                                    : item.user || "Not set"}
                                 </p>
                                 <button
+                                  type="button"
                                   onClick={() => {
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      [item.name]: saveForm[item.name] || "",
+                                    }));
                                     setEditing(idx);
                                   }}
                                 >
@@ -329,9 +337,10 @@ function page() {
               </div>
 
               <button
-                disabled={notAllowed}
+                type="button"
+                disabled={notAllowed || saveLoading}
                 onClick={saveChanges}
-                className="mt-5 h-10 flex rounded-md disabled:bg-[#6d35ff]/60 bg-[#6d35ff] px-4 text-sm font-semibold items-center text-white transition hover:bg-[#7c4dff]"
+                className="mt-5 flex h-10 items-center gap-2 rounded-md bg-[#6d35ff] px-4 text-sm font-semibold text-white transition hover:bg-[#7c4dff] disabled:bg-[#6d35ff]/60"
               >
                 Save Changes {saveLoading && <Spinner />}
               </button>
@@ -351,14 +360,17 @@ function page() {
                       Delete Account
                     </h2>
                     <p className="mt-3 text-sm text-zinc-500">
-                      Delete your account and all of your data in Montra
+                      Delete your account and all of your data
                     </p>
                     <p className="mt-1 text-sm text-red-400">
                       This action is permanent and irreversible.
                     </p>
                   </div>
 
-                  <button className="h-8 rounded-md bg-[#2a2731] px-4 text-xs font-semibold text-red-400 transition hover:bg-red-500 hover:text-white">
+                  <button
+                    type="button"
+                    className="h-8 rounded-md bg-[#2a2731] px-4 text-xs font-semibold text-red-400 transition hover:bg-red-500 hover:text-white"
+                  >
                     Delete Account
                   </button>
                 </div>
@@ -371,4 +383,4 @@ function page() {
   );
 }
 
-export default page;
+export default ProfilePage;

@@ -1,36 +1,29 @@
 import { Apifetch } from "../../lib/apifetch";
 
+const loadchats = async (selectedConversation, lastMessageId = null) => {
+  if (!selectedConversation) return { data: [] };
 
+  let url = `user/${selectedConversation}/messages`;
 
-const loadchats = async (selectedConversation,lastMessageId = null )=>{
-  if (!selectedConversation) return;
+  if (lastMessageId) {
+    url += `?lastMessageId=${lastMessageId}`;
+  }
 
-
- 
-  
-    let url = `user/${selectedConversation}/messages`;
-  
-    if(lastMessageId){
-      url += `?lastMessageId=${lastMessageId}`
-    }
-    try{
-       console.log(url,"urllllllllllllll")
-
+  try {
     const response = await Apifetch(url, {
       method: "GET",
     });
-    
-    const data = await response.json();
-    
-    return data;
-    }catch(err){
-        return err;
+
+    if (!response.ok) {
+      return { data: [] };
     }
 
-}
+    const data = await response.json();
+    return data;
+  } catch (err) {
+    console.error("Failed to load chats:", err);
+    return { data: [] };
+  }
+};
 
-
-
-
-
-    export { loadchats }
+export { loadchats };

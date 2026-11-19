@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState, useEffect } from "react";
 import {
   Camera,
   Plus,
@@ -11,9 +11,9 @@ import {
   CircleCheck,
   CircleX,
 } from "lucide-react";
-import Image from "next/image";
 import { toast } from "sonner";
 import { Apifetch } from "../../lib/apifetch";
+import { Spinner } from "@/components/ui/spinner";
 
 function NewGroupChatModal({
   setGroupModal,
@@ -23,53 +23,81 @@ function NewGroupChatModal({
 }) {
   const [selectedMembers, setSelectedMembers] = useState([]);
   const [searchMembers, setSearchMembers] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [creating, setCreating] = useState(false);
   const [groupDetails, setGroupDetails] = useState({
     title: "",
     description: "",
-    group_image: "",
+    group_image: null,
   });
   const [preview, setPreview] = useState(null);
   const uploadRef = useRef(null);
 
   const allMembers = useMemo(() => {
-    let onlyMembers = conversationData.filter((Member) => !Member.isGroup);
-    onlyMembers = onlyMembers.flatMap((Members) => {
-      return Members.user_members.filter((Member) => {
-        return Number(Member.id) != Number(user.id);
+    if (!conversationData || !Array.isArray(conversationData)) return [];
+
+    const nonGroups = conversationData.filter((c) => !c.isGroup);
+    const memberList = nonGroups.flatMap((c) => {
+      return (c.user_members || []).filter((m) => {
+        return Number(m.id) !== Number(user?.id);
       });
     });
-    setSearchMembers(onlyMembers);
-    return onlyMembers;
-  }, [conversationData]);
 
-  console.log(allMembers, "nid9joidjdoiiid");
-  console.log(searchMembers, "search");
-
-  function AddOrRemoveMembers(Member) {
-    setSelectedMembers((prev) => {
-      const alreadyExists = prev.some((item) => item.id == Member.id);
-      if (alreadyExists) {
-        return prev.filter((item) => item.id != Member.id);
+    // Deduplicate members by id
+    const uniqueMap = new Map();
+    memberList.forEach((member) => {
+      if (member?.id && !uniqueMap.has(member.id)) {
+        uniqueMap.set(member.id, member);
       }
-      return [...prev, Member];
+    });
+
+    return Array.from(uniqueMap.values());
+  }, [conversationData, user?.id]);
+
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchMembers(allMembers);
+    } else {
+      const q = searchQuery.toLowerCase().trim();
+      setSearchMembers(
+        allMembers.filter((m) => m?.name?.toLowerCase().includes(q))
+      );
+    }
+  }, [allMembers, searchQuery]);
+
+  function AddOrRemoveMembers(member) {
+    setSelectedMembers((prev) => {
+      const alreadyExists = prev.some((item) => item.id === member.id);
+      if (alreadyExists) {
+        return prev.filter((item) => item.id !== member.id);
+      }
+      return [...prev, member];
     });
   }
 
   async function createGroup() {
+    if (creating) return;
     if (
-      groupDetails.title.trim() == "" ||
-      groupDetails.description.trim() == ""
+      groupDetails.title.trim() === "" ||
+      groupDetails.description.trim() === ""
     ) {
-      toast.error("Group title and Description are required");
+      toast.error("Group title and description are required");
       return;
     }
 
-    const formData = new FormData();
+    if (selectedMembers.length === 0) {
+      toast.error("Please add at least one member to the group");
+      return;
+    }
 
     try {
-      formData.append("groupImage", groupDetails.group_image);
-      formData.append("groupDescription", groupDetails.description);
-      formData.append("groupName", groupDetails.title);
+      setCreating(true);
+      const formData = new FormData();
+      if (groupDetails.group_image instanceof File) {
+        formData.append("groupImage", groupDetails.group_image);
+      }
+      formData.append("groupDescription", groupDetails.description.trim());
+      formData.append("groupName", groupDetails.title.trim());
       formData.append("Members", JSON.stringify(selectedMembers));
 
       const response = await Apifetch("user/conversations/group", {
@@ -80,69 +108,51 @@ function NewGroupChatModal({
       const data = await response.json();
 
       if (!response.ok) {
-        toast.error("Something went Wrong");
+        toast.error(data.message || "Failed to create group");
         return;
       }
 
-      console.log(data, "");
-
-      toast.success("Group created succesfully");
+      toast.success(data.message || "Group created successfully");
       setGroupModal(false);
     } catch (err) {
-      toast.error(err);
+      toast.error(err?.message || "Something went wrong");
+    } finally {
+      setCreating(false);
     }
-  }
-
-  function SearchUser(e) {
-    let value = e.target.value.toLowerCase();
-
-    const filtered = allMembers.filter((Member) => {
-      return Member.name.toLowerCase().includes(value);
-    });
-
-    setSearchMembers(filtered);
   }
 
   function handleInput(e) {
-    if (e.target.name == "Title") {
-      setGroupDetails((prev) => {
-        return { ...prev, title: e.target.value };
-      });
+    const { name, value } = e.target;
+    if (name === "Title") {
+      setGroupDetails((prev) => ({ ...prev, title: value }));
     }
-
-    if (e.target.name == "Description") {
-      setGroupDetails((prev) => {
-        return { ...prev, description: e.target.value };
-      });
+    if (name === "Description") {
+      setGroupDetails((prev) => ({ ...prev, description: value }));
     }
   }
 
   function uploadImage(e) {
-    console.log(e.target.files[0]);
-    const ImageFile = e.target.files[0];
+    const imageFile = e.target.files?.[0];
+    if (!imageFile) return;
 
-    const previewImage = URL.createObjectURL(ImageFile);
+    const previewUrl = URL.createObjectURL(imageFile);
+    setPreview(previewUrl);
 
-    setPreview(previewImage);
-
-    setGroupDetails((prev) => {
-      return {
-        ...prev,
-        group_image: ImageFile,
-      };
-    });
+    setGroupDetails((prev) => ({
+      ...prev,
+      group_image: imageFile,
+    }));
   }
 
   return (
     <div
-      className="fixed inset-0 z-9999 flex items-center justify-center bg-black/70 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
       onClick={() => {
         setGroupModal(false);
       }}
     >
       <div
-        className="flex h-[760px] w-full max-w-[520px] flex-col 
-      overflow-hidden rounded-3xl border border-white/10 bg-[#101821] text-white shadow-2xl"
+        className="flex h-[760px] max-h-[90vh] w-full max-w-[520px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#101821] text-white shadow-2xl"
         onClick={(e) => {
           e.stopPropagation();
         }}
@@ -163,37 +173,40 @@ function NewGroupChatModal({
         </div>
 
         {/* Body */}
-        <div className="min-h-0 flex-1 px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {/* Group Info */}
           <div className="flex gap-4">
             {preview != null ? (
               <img
                 src={preview}
+                alt="Group preview"
                 onClick={() => {
-                  uploadRef.current.click();
+                  uploadRef.current?.click();
                 }}
-                className="h-18.5 w-18.5 rounded-3xl"
-              ></img>
+                className="h-18.5 w-18.5 cursor-pointer rounded-3xl object-cover"
+              />
             ) : (
               <div className="relative shrink-0">
                 <div
                   onClick={() => {
-                    uploadRef.current.click();
+                    uploadRef.current?.click();
                   }}
-                  className="flex h-18.5 w-18.5 items-center justify-center rounded-3xl bg-blue-500/15 text-blue-400"
+                  className="flex h-18.5 w-18.5 cursor-pointer items-center justify-center rounded-3xl bg-blue-500/15 text-blue-400 hover:bg-blue-500/20"
                 >
                   <Camera size={26} />
                 </div>
                 <input
                   type="file"
+                  accept="image/*"
                   ref={uploadRef}
                   onChange={uploadImage}
                   className="hidden"
-                ></input>
+                />
 
                 <button
                   type="button"
-                  className="absolute top-14 -right-1 bottom-5 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white"
+                  onClick={() => uploadRef.current?.click()}
+                  className="absolute -right-1 bottom-5 top-14 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white"
                 >
                   <Plus size={15} />
                 </button>
@@ -212,11 +225,10 @@ function NewGroupChatModal({
 
                 <input
                   type="text"
-                  onChange={(e) => {
-                    handleInput(e);
-                  }}
+                  onChange={handleInput}
+                  value={groupDetails.title}
                   name="Title"
-                  placeholder="What's is the Name of the Group?"
+                  placeholder="What is the name of the group?"
                   className="h-11 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-blue-500"
                 />
               </div>
@@ -228,9 +240,8 @@ function NewGroupChatModal({
 
                 <input
                   type="text"
-                  onChange={(e) => {
-                    handleInput(e);
-                  }}
+                  onChange={handleInput}
+                  value={groupDetails.description}
                   name="Description"
                   placeholder="What's this group about?"
                   className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-blue-500"
@@ -251,62 +262,56 @@ function NewGroupChatModal({
               </span>
             </div>
 
-            {/* Empty space for added mt-5 overflow-y-scroll h-30 no-scrollbarmembers */}
-
             <div
               className={
-                selectedMembers.length == 0
-                  ? "flex items-center justify-center h-30"
-                  : "mt-5  overflow-y-scroll h-30 no-scrollbar"
+                selectedMembers.length === 0
+                  ? "flex h-24 items-center justify-center rounded-xl border border-white/5 bg-white/[0.02] text-xs text-zinc-500"
+                  : "h-32 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.03]"
               }
             >
-              {selectedMembers.length == 0 ? (
-                <div> No Members added </div>
+              {selectedMembers.length === 0 ? (
+                <div>No members added yet</div>
               ) : (
-                <div className="flex flex-col rounded-xl border border-white/10 bg-white[003]">
-                  {selectedMembers.map((Member) => {
+                <div className="flex flex-col">
+                  {selectedMembers.map((member) => {
                     return (
                       <div
-                        key={Member.id}
-                        className={
-                          selectedMembers.some((item) => Member.id == item.id)
-                            ? " flex items-center justify-between border-b first:rounded-t-xl last:rounded-b-xl px-4 py-3 border-white/10 bg-green-500 "
-                            : `flex items-center justify-between border-b border-white/10 px-4 py-3 last:border-b-0`
-                        }
+                        key={member.id}
+                        className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 last:border-b-0"
                       >
                         <div className="flex items-center gap-3">
-                          {Member.Profile_img ? (
-                            <Image
-                              src={Member.Profile_img}
-                              alt=""
-                              width={32}
-                              height={32}
+                          {member.Profile_img ? (
+                            <img
+                              src={member.Profile_img}
+                              alt={member.name}
                               className="h-8 w-8 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="h-8 w-8 rounded-full text-black flex justify-center items-center bg-white font-semibold">
-                              {Member.name.charAt(0)}
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-semibold text-black">
+                              {member.name?.charAt(0) || "U"}
                             </div>
                           )}
 
                           <p className="text-sm font-medium text-white">
-                            {Member.name}
+                            {member.name}
                           </p>
                         </div>
 
-                        <CircleX
+                        <button
+                          type="button"
                           onClick={() => {
-                            AddOrRemoveMembers(Member);
+                            AddOrRemoveMembers(member);
                           }}
-                          className="h-5 w-5 shrink-0 text-white/60"
-                        />
+                          className="text-white/60 hover:text-red-400"
+                        >
+                          <CircleX className="h-5 w-5 shrink-0" />
+                        </button>
                       </div>
                     );
                   })}
                 </div>
               )}
             </div>
-            {/* <div className="h-[170px] rounded-2xl border border-white/10 bg-white/[0.03]" /> */}
           </div>
 
           {/* Search */}
@@ -318,59 +323,64 @@ function NewGroupChatModal({
 
             <input
               type="text"
-              placeholder="Search people..."
-              onChange={(e) => {
-                SearchUser(e);
-              }}
+              placeholder="Search contacts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="h-11 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-blue-500"
             />
           </div>
 
           {/* Suggested */}
-
-          <div className="mt-5 overflow-y-scroll max-h-40 no-scrollbar">
+          <div className="mt-5 max-h-40 overflow-y-auto">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-white/40">
               Suggested
             </p>
 
-            <div className="flex  flex-col rounded-xl border border-white/10 bg-white/[0.03]">
-              {searchMembers?.map((Member) => {
-                return (
-                  <div
-                    key={Member.id}
-                    onClick={() => {
-                      AddOrRemoveMembers(Member);
-                    }}
-                    className={`flex items-center justify-between border-b border-white/10 px-4 py-3 last:border-b-0`}
-                  >
-                    <div className="flex items-center gap-3">
-                      {Member.Profile_img ? (
-                        <Image
-                          src={Member.Profile_img}
-                          alt=""
-                          width={32}
-                          height={32}
-                          className="h-8 w-8 rounded-full object-cover"
-                        />
+            <div className="flex flex-col rounded-xl border border-white/10 bg-white/[0.03]">
+              {searchMembers.length === 0 ? (
+                <div className="py-4 text-center text-xs text-zinc-500">
+                  No contacts found
+                </div>
+              ) : (
+                searchMembers.map((member) => {
+                  const isSelected = selectedMembers.some(
+                    (item) => item.id === member.id
+                  );
+                  return (
+                    <div
+                      key={member.id}
+                      onClick={() => {
+                        AddOrRemoveMembers(member);
+                      }}
+                      className="flex cursor-pointer items-center justify-between border-b border-white/10 px-4 py-2.5 transition hover:bg-white/5 last:border-b-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        {member.Profile_img ? (
+                          <img
+                            src={member.Profile_img}
+                            alt={member.name}
+                            className="h-8 w-8 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-semibold text-black">
+                            {member.name?.charAt(0) || "U"}
+                          </div>
+                        )}
+
+                        <p className="text-sm font-medium text-white">
+                          {member.name}
+                        </p>
+                      </div>
+
+                      {isSelected ? (
+                        <CircleCheck className="h-5 w-5 shrink-0 text-green-400" />
                       ) : (
-                        <div className="h-8 w-8 bg-white font-semibold text-black items-center flex justify-center rounded-full">
-                          {Member.name.charAt(0)}
-                        </div>
+                        <CirclePlus className="h-5 w-5 shrink-0 text-white/60" />
                       )}
-
-                      <p className="text-sm font-medium text-white">
-                        {Member.name}
-                      </p>
                     </div>
-
-                    {selectedMembers.some((item) => Member.id == item.id) ? (
-                      <CircleCheck className="h-5 w-5 shrink-0 text-white/60" />
-                    ) : (
-                      <CirclePlus className="h-5 w-5 shrink-0 text-white/60" />
-                    )}
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
@@ -393,14 +403,20 @@ function NewGroupChatModal({
             </button>
 
             <button
-              // disabled={selectedMembers.length<=0}
               type="button"
-              disabled={selectedMembers.length <= 0}
+              disabled={selectedMembers.length <= 0 || creating}
               onClick={createGroup}
-              className="flex items-center gap-2 rounded-xl disabled:bg-blue-600/40 bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
+              className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-600/40"
             >
-              <Users size={15} />
-              Create Group
+              {creating ? (
+                <>
+                  <Spinner className="size-4" /> Creating...
+                </>
+              ) : (
+                <>
+                  <Users size={15} /> Create Group
+                </>
+              )}
             </button>
           </div>
         </div>

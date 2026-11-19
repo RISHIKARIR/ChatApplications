@@ -1,45 +1,59 @@
 import { Apifetch } from "../../lib/apifetch";
 
 const removeUser = async (data) => {
-
-  const MemberId = data.MemberId;
+  const memberId = data.MemberId || data.memberId;
   const conversationId = data.conversationId;
 
   try {
     const response = await Apifetch(
-      `user/${conversationId}/members/${MemberId}`,
+      `user/${conversationId}/members/${memberId}`,
       {
         method: "PUT",
-      },
+      }
     );
 
-    return await response.json();
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.message || "Failed to remove user",
+      };
+    }
+    return result;
   } catch (err) {
-    return err;
+    return {
+      success: false,
+      message: err?.message || "Failed to remove user",
+    };
   }
-}
+};
 
-
-const MakeAdmin = async (data)=>{
-
-  const memberId = data.memberId;
+const MakeAdmin = async (data) => {
+  const memberId = data.memberId || data.MemberId;
   const conversationId = data.conversationId;
 
+  try {
+    const response = await Apifetch(
+      `user/${conversationId}/makeAdmin/${memberId}`,
+      {
+        method: "PUT",
+      }
+    );
 
-    try{
-    const response = await Apifetch(`user/${conversationId}/makeAdmin/${memberId}`,{
-        method : "PUT"
-    })
-
-    return await response.json();
-
-    }catch(err){
-        return err;
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.message || "Failed to make user admin",
+      };
     }
+    return result;
+  } catch (err) {
+    return {
+      success: false,
+      message: err?.message || "Failed to make user admin",
+    };
+  }
+};
 
-}
-
-
-
-
-export { removeUser , MakeAdmin };
+export { removeUser, MakeAdmin };

@@ -1,5 +1,3 @@
-
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,11 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogMedia,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { SocketContext } from "../../app/context/socketContext";
-import { useContext } from "react";
 
 export function AlertDialogDestructive({
   open,
@@ -23,28 +17,26 @@ export function AlertDialogDestructive({
   title,
   message,
   icon,
-  confirmMessage
+  confirmMessage,
 }) {
-  const handlesubmit = async () => {
+  const handlesubmit = async (e) => {
+    e?.preventDefault?.();
     try {
-      await onconfirm();
+      if (onconfirm) {
+        await onconfirm();
+      }
     } catch (err) {
-      console.log(err);
-    }finally{
-      setOpen(false)
+      console.error("Confirmation error:", err);
+    } finally {
+      setOpen(false);
     }
   };
 
-
-
-
-
-
   return (
-    <AlertDialog open={open} onOpenChange={setOpen} className="bg-black">
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent
         size="sm"
-        className="bg-[#1f1f1f] text-white border border-white/10"
+        className="border border-white/10 bg-[#1f1f1f] text-white"
       >
         <AlertDialogHeader>
           <AlertDialogMedia className="bg-destructive/20 text-destructive">
@@ -56,10 +48,12 @@ export function AlertDialogDestructive({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="bg-white/5">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="bg-white/5 text-white hover:bg-white/10">
+            Cancel
+          </AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={handlesubmit}>
-            {confirmMessage}
-            </AlertDialogAction>
+            {confirmMessage || "Confirm"}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

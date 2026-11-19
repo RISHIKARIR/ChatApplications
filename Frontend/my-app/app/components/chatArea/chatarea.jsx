@@ -17,6 +17,8 @@ import Header from "./header";
 import { useMessage } from "../../../hooks/useMessage";
 
 function ChatArea({ selectedConversation, conversationUserData }) {
+
+  
   const { user } = useContext(userAuthContext);
   const {
     connectSocket,
@@ -30,74 +32,65 @@ function ChatArea({ selectedConversation, conversationUserData }) {
     if (user) {
       connectSocket();
     }
-  }, [user]);
+  }, [user, connectSocket]);
 
   const bottomRef = useRef(null);
- 
- 
 
   const [imageDetails, setImageDetails] = useState(null);
   const [typingMembers, setTypingMembers] = useState([]);
-    const [typingUser, setTypingUser] = useState(null);
-    const [showChats, setShowChats] = useState(null);
-
+  const [typingUser, setTypingUser] = useState(null);
+  const [showChats, setShowChats] = useState(null);
   const [message, setMessage] = useState("");
-
-
-
   const [openImage, setOpenImage] = useState(false);
-
   const [isTyping, setIsTyping] = useState(false);
   const timeOutRef = useRef(null);
   const chatMessageRef = useRef(null);
   const [hasMore, setHasMore] = useState(true);
 
-
-
-
   const [conversationData, setConversationData] = useState(null);
 
   const receiverUser = useMemo(() => {
-    return conversationData?.users?.find((u) => u.id !== user.id);
+    return conversationData?.users?.find((u) => u.id !== user?.id);
   }, [conversationData, user?.id]);
 
   useEffect(() => {
     if (!conversationUserData) return;
 
-    const otherUser = conversationUserData.user_members.find(
-      (u) => u.id !== user.id,
+    const otherUser = conversationUserData.user_members?.find(
+      (u) => u.id !== user?.id
     );
 
     setConversationData({
       id: conversationUserData.id,
       chatName: conversationUserData.isGroup
-        ? conversationUserData.group_table.Group_name
+        ? conversationUserData.group_table?.Group_name
         : otherUser?.name,
       users: conversationUserData.user_members,
       isGroup: conversationUserData.isGroup,
       Profile_img: conversationUserData.isGroup
-        ? conversationUserData.group_table.Group_image
+        ? conversationUserData.group_table?.Group_image
         : otherUser?.Profile_img,
-      userDetails: conversationUserData.user_members.find(
-        (member) => member.id == user.id,
+      userDetails: conversationUserData.user_members?.find(
+        (member) => member.id === user?.id
       ),
     });
-  }, [conversationUserData]);
+  }, [conversationUserData, user?.id]);
 
-  
-
-
-
-  useMessage(setShowChats,setTypingUser,selectedConversation)
-  
-
+  useMessage(setShowChats, setTypingUser, selectedConversation);
 
   useEffect(() => {
-    const socket = socketRef.current;
 
+   
+
+   
+    const socket = socketRef.current;
     if (!socket) return;
 
     const handleNewMessage = (data) => {
+
+      console.log("new message ayaaaa");
+
+      if (!data?.data) return;
       const newMessage = {
         id: data.data.id,
         senderId: data.data.senderId,
@@ -110,119 +103,110 @@ function ChatArea({ selectedConversation, conversationUserData }) {
         updatedAt: data.data.updatedAt,
         sender: data.data.sender,
         isDeleted: data.data.isDeleted,
-        media: data.data.media,
+        media: data.data.media || [],
       };
-      console.log(data, "datatatatatata");
 
       setShowChats((prev) => {
+        if (!prev) return { data: [newMessage] };
         return {
           ...prev,
-          data: [...(prev?.data || []), newMessage],
+          data: [...(prev.data || []), newMessage],
         };
       });
     };
 
     function handleditedmessage(data) {
-      console.log(data.updatedMessage, "datatatatatata");
-
+      if (!data?.updatedMessage) return;
       setShowChats((prev) => {
+        if (!prev?.data) return prev;
         return {
           ...prev,
           data: prev.data.map((item) =>
-            item.id === data.updatedMessage.id ? data.updatedMessage : item,
+            item.id === data.updatedMessage.id ? data.updatedMessage : item
           ),
         };
       });
     }
 
     function handleDeletedMessage(data) {
-      console.log(data.deletedMessage.id, "jifh");
-
-
-
+      if (!data?.deletedMessage) return;
       setShowChats((prev) => {
-        if (!prev) return;
-
+        if (!prev?.data) return prev;
         return {
           ...prev,
-          data: prev?.data?.map((item) =>
-            item.id == data.deletedMessage.id ? data.deletedMessage : item,
+          data: prev.data.map((item) =>
+            item.id === data.deletedMessage.id ? data.deletedMessage : item
           ),
         };
       });
     }
 
     function handleusertyping(data) {
-      const userId = Number(data.userId);
+      const typingUserId = Number(data?.userId);
+      const conversationId = Number(data?.conversationId);
+      const typing = data?.typingMembers || {};
 
-      const conversationId = Number(data.conversationId);
-
-      const typing = data.typingMembers;
-
-      if (userId != user.id) {
+      if (user?.id && typingUserId !== user.id) {
         setTypingUser({
-          userId,
+          userId: typingUserId,
           conversationId,
         });
       }
 
-      setTypingMembers(
-        typing[selectedConversation]
-          .filter((Member) => Number(Member.userId) != user.id)
-          .map((item) => item.name),
-      );
+      if (typing[selectedConversation]) {
+        setTypingMembers(
+          typing[selectedConversation]
+            .filter((Member) => Number(Member.userId) !== user?.id)
+            .map((item) => item.name)
+        );
+      }
     }
 
     function hanldeStopTyping(data) {
-      const userId = Number(data.userId);
-      const conversationId = Number(data.conversationId);
-      const typing = data.typingMembers;
+      const stopUserId = Number(data?.userId);
+      const conversationId = Number(data?.conversationId);
+      const typing = data?.typingMembers || {};
 
       setTypingUser((prev) => {
-        if (!prev) return;
-
-        if (prev.userId == userId && prev.conversationId == conversationId) {
+        if (!prev) return null;
+        if (prev.userId === stopUserId && prev.conversationId === conversationId) {
           return null;
         }
-
         return prev;
       });
 
-      setTypingMembers(
-        typing[selectedConversation]
-          ?.filter((member) => member.userId != user.id)
-          .map((member) => member.name) ?? [],
-      );
+      if (typing[selectedConversation]) {
+        setTypingMembers(
+          typing[selectedConversation]
+            .filter((member) => Number(member.userId) !== user?.id)
+            .map((member) => member.name)
+        );
+      } else {
+        setTypingMembers([]);
+      }
     }
 
-
     socket.on("new_message", handleNewMessage);
-
     socket.on("edited_message", handleditedmessage);
-
     socket.on("deleted_message", handleDeletedMessage);
-
     socket.on("typing", handleusertyping);
-
     socket.on("stop_typing", hanldeStopTyping);
 
     return () => {
       socket.off("new_message", handleNewMessage);
       socket.off("edited_message", handleditedmessage);
-
       socket.off("deleted_message", handleDeletedMessage);
-
       socket.off("typing", handleusertyping);
-
       socket.off("stop_typing", hanldeStopTyping);
     };
-  }, [selectedConversation, user]);
-
-  console.log(conversationData, "covvoiv0f9f");
-
-
+  }, [selectedConversation, user?.id, socketRef]);
 
   useEffect(() => {
+    if (!selectedConversation) {
+      setShowChats(null);
+      return;
+    }
+
     async function showChatsOfcurrentUser() {
       try {
         socketRef?.current?.emit("mark_seen", {
@@ -231,14 +215,13 @@ function ChatArea({ selectedConversation, conversationUserData }) {
 
         socketRef?.current?.emit("join_conversation", selectedConversation);
 
-        console.log("ye effect chla");
-
         const response = await loadchats(selectedConversation);
-        console.log(response, "ofoifhfiuh");
-
-        setShowChats(response);
+        if (response && response.data) {
+          setShowChats(response);
+          setHasMore(response.data.length > 0);
+        }
       } catch (err) {
-        toast.error(err.message || "Something went wrong");
+        toast.error(err?.message || "Failed to load chats");
       }
     }
 
@@ -247,49 +230,46 @@ function ChatArea({ selectedConversation, conversationUserData }) {
     return () => {
       socketRef?.current?.emit("leave_conversation", selectedConversation);
     };
-  }, [selectedConversation]);
-
-  console.log(showChats, "show chatssss");
+  }, [selectedConversation, socketRef]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
-      ScrollBehavior: "smooth",
+      behavior: "smooth",
     });
   }, [selectedConversation, showChats?.data?.length]);
 
-
-
   useEffect(() => {
+    if (!deliveredMessages && !seenMessages) return;
+
     setShowChats((prev) => {
-      return {
-        ...prev,
-        data: prev?.data?.map((item) => {
-          return deliveredMessages?.includes(item.id)
+      if (!prev?.data) return prev;
+      let updatedData = prev.data;
+
+      if (deliveredMessages && deliveredMessages.length > 0) {
+        updatedData = updatedData.map((item) => {
+          return deliveredMessages.includes(item.id)
             ? { ...item, isDelivered: true }
             : item;
-        }),
-      };
-    });
+        });
+      }
 
-    setShowChats((prev) => {
-      return {
-        ...prev,
-        data: prev?.data?.map((item) => {
-          return seenMessages?.MessageIds?.includes(item.id)
+      if (seenMessages?.MessageIds && seenMessages.MessageIds.length > 0) {
+        updatedData = updatedData.map((item) => {
+          return seenMessages.MessageIds.includes(item.id)
             ? { ...item, isSeen: true }
             : item;
-        }),
+        });
+      }
+
+      return {
+        ...prev,
+        data: updatedData,
       };
     });
   }, [deliveredMessages, seenMessages]);
 
-
-
-
-
   function handleTyping(e) {
     const value = e.target.value;
-
     setMessage(value);
 
     if (!socketRef.current) return;
@@ -308,87 +288,77 @@ function ChatArea({ selectedConversation, conversationUserData }) {
     }
 
     timeOutRef.current = setTimeout(() => {
-      socketRef.current.emit("stop_typing", {
+      socketRef.current?.emit("stop_typing", {
         conversationId: selectedConversation,
         user: user,
         isGroup: conversationData?.isGroup,
       });
       setIsTyping(false);
-    }, 10000);
+    }, 3000);
   }
-
-
 
   function handleImageModal(item) {
     setOpenImage(true);
     setImageDetails(item);
   }
 
-
   useEffect(() => {
     if (!updatedGroup || !conversationData) return;
-
     if (updatedGroup.id !== conversationData.id) return;
-
-    console.log(updatedGroup);
 
     setConversationData({
       id: conversationData.id,
       chatName: conversationData.isGroup
-        ? updatedGroup.group_table.Group_name
+        ? updatedGroup.group_table?.Group_name
         : receiverUser?.name,
       users: updatedGroup.user_members,
       isGroup: updatedGroup.isGroup,
       Profile_img: updatedGroup.isGroup
-        ? updatedGroup.group_table.Group_image
+        ? updatedGroup.group_table?.Group_image
         : receiverUser?.Profile_img,
     });
-  }, [updatedGroup, conversationData?.id]);
-
-  console.log(updatedGroup, "iofjifojfio");
-
-  console.log(conversationData, "mnfifiorriojroi");
+  }, [updatedGroup, conversationData?.id, receiverUser]);
 
   const handlePagination = async () => {
-    console.log(chatMessageRef.current.scrollTop, "mfoinfiofnjfoinfi");
+    if (!showChats?.data || !selectedConversation || !chatMessageRef.current) return;
 
-    console.log(showChats, "foijfoifjifojfio");
-
-    if (!showChats || !selectedConversation) return;
-
-    if (chatMessageRef.current.scrollTop == 0) {
-      const lastMessageId = showChats.data[0].id;
+    if (chatMessageRef.current.scrollTop === 0) {
+      const lastMessageId = showChats.data[0]?.id;
+      if (!lastMessageId) return;
 
       if (hasMore) {
-        const response = await loadchats(selectedConversation, lastMessageId);
+        try {
+          const response = await loadchats(selectedConversation, lastMessageId);
 
-        if (response.data.length == 0) {
-          setHasMore(false);
+          if (!response?.data || response.data.length === 0) {
+            setHasMore(false);
+            return;
+          }
+
+          setShowChats((prev) => {
+            return {
+              ...prev,
+              data: [...response.data, ...(prev?.data || [])],
+            };
+          });
+        } catch (err) {
+          console.error("Pagination error:", err);
         }
-
-        setShowChats((prev) => {
-          return {
-            ...prev,
-            data: [...response.data, ...(prev?.data || [])],
-          };
-        });
       }
     }
   };
 
-
-
   return (
     <div className="flex h-full bg-[#1c231b] text-white">
       <div className="flex h-full min-w-0 flex-1 flex-col bg-[radial-gradient(circle_at_center,#30362f_0%,#242b23_45%,#151c15_100%)]">
-      <Header
-      selectedConversation={selectedConversation}
-      conversationData={conversationData}
-     conversationUserData={conversationUserData}
-      receiverUser={receiverUser}
-     typingMembers={typingMembers}
-     typingUser={typingUser}
-/>
+        <Header
+          selectedConversation={selectedConversation}
+          conversationData={conversationData}
+          conversationUserData={conversationUserData}
+          receiverUser={receiverUser}
+          typingMembers={typingMembers}
+          typingUser={typingUser}
+        />
         <div
           ref={chatMessageRef}
           onScroll={handlePagination}
@@ -426,14 +396,14 @@ function ChatArea({ selectedConversation, conversationUserData }) {
 
         {selectedConversation && (
           <div className="bg-[#151c15] px-6 py-4">
-              <ChatInput
-                conversationData={conversationData}
-                selectedConversation={selectedConversation}
-                handleTyping={handleTyping}
-                message={message}
-                conversationUserData={conversationUserData}
-              />
-            
+            <ChatInput
+              conversationData={conversationData}
+              selectedConversation={selectedConversation}
+              handleTyping={handleTyping}
+              message={message}
+              setMessage={setMessage}
+              conversationUserData={conversationUserData}
+            />
           </div>
         )}
       </div>

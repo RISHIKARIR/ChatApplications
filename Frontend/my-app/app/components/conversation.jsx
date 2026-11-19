@@ -1,149 +1,119 @@
 "use client";
 
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, useContext, useMemo } from "react";
 import { ModalContext } from "../context/modalContext";
 import { userAuthContext } from "../context/authContext";
 import { Apifetch } from "../../lib/apifetch";
 import { Users } from "lucide-react";
 import AddGroupModal from "./AddGroupModal";
-import CustomModal from "../../components/ui/modal";
 import { NavUser } from "../../components/ui/navbar";
 import { SocketContext } from "../context/socketContext";
 import { Spinner } from "@/components/ui/spinner";
 import { useSocketConversation } from "../../hooks/useConversation";
 
 function Conversation({ setSelectedConversation, setConversationUserData }) {
-  const [conversationData, setConversationData] = useState(null);
-  const [filteredData, setFilteredData] = useState(null);
+  const [conversationData, setConversationData] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [groupModal, setGroupModal] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState("All");
 
   const { OpenModal } = useContext(ModalContext);
-  const { user,loading } = useContext(userAuthContext);
-  const { socketRef,newConversation,updatedGroup } = useContext(SocketContext);
-   
-  useSocketConversation(socketRef,setConversationData,setFilteredData,user?.id)
-  
-  const [filter,setFilter] = useState("ALL");
+  const { user, loading } = useContext(userAuthContext);
+  const { socketRef, newConversation, updatedGroup } = useContext(SocketContext);
 
-
-
-  console.log(conversationData,"conversationnnnnnnnnnn")
+  useSocketConversation(socketRef, setConversationData, () => {}, user?.id);
 
   useEffect(() => {
-      if(loading)return;
-      async function fetchdata() {
-      const response = await Apifetch("user/conversations", {});
-      const data = await response.json();
-
-
-      setConversationData(data.data.conversations);
-      setFilteredData(data.data.conversations);
+    if (loading) return;
+    async function fetchdata() {
+      try {
+        const response = await Apifetch("user/conversations", {});
+        if (!response.ok) return;
+        const data = await response.json();
+        const convos = data?.data?.conversations || [];
+        setConversationData(convos);
+      } catch (err) {
+        console.error("Failed to fetch conversations:", err);
+      }
     }
 
     fetchdata();
   }, [loading]);
 
+  useEffect(() => {
+    if (loading) return;
+    if (!newConversation && !updatedGroup) return;
 
-
-  useEffect(()=>{
-    if(loading)return;
-    if(!newConversation && !updatedGroup)return;
-
-    if(newConversation){
-    setConversationData((prev)=>{
-      return [...prev,newConversation]
-    })
-    setFilteredData((prev)=>{
-      return [...prev,newConversation]
-    })
+    if (newConversation) {
+      setConversationData((prev) => {
+        if (!prev) return [newConversation];
+        const exists = prev.some((item) => item.id === newConversation.id);
+        return exists ? prev : [newConversation, ...prev];
+      });
     }
 
-
-
-
-
-    if(updatedGroup){
-
-
-      setConversationData((prev)=>{
-       return prev.map((item)=>{
-        if(item.id == updatedGroup.id){
-          return updatedGroup
-        }
-
-        return item;
-
-       })     
-    })
-    setFilteredData((prev)=>{
-      return prev.map((item)=>{
-        if(item.id == updatedGroup.id){
-          return updatedGroup
-        }
-        return item;
-       })     
-    })
-
+    if (updatedGroup) {
+      setConversationData((prev) => {
+        if (!prev) return [];
+        return prev.map((item) => {
+          if (item.id === updatedGroup.id) {
+            return updatedGroup;
+          }
+          return item;
+        });
+      });
     }
+  }, [loading, newConversation, updatedGroup]);
 
+  const displayedConversations = useMemo(() => {
+    if (!conversationData) return [];
 
+    return conversationData.filter((item) => {
+      // 1. Filter by category
+      if (filter === "Groups" && !item.isGroup) {
+        return false;
+      }
 
-  },[loading,newConversation,updatedGroup])
+      const otherUser = item.isGroup
+        ? null
+        : item.user_members?.find(
+            (member) => Number(member.id) !== Number(user?.id)
+          );
 
+      const unreadCount = item.isGroup
+        ? item.user_members?.find((m) => Number(m.id) === Number(user?.id))
+            ?.conversation_members?.unread_count || 0
+        : otherUser?.conversation_members?.unread_count || 0;
 
-  if(loading){
-  return (
+      if (filter === "Unread" && unreadCount <= 0) {
+        return false;
+      }
 
-  <Spinner className="size-10 text-white" />
+      // 2. Filter by search query
+      if (!searchQuery.trim()) return true;
 
-    )
+      const query = searchQuery.toLowerCase().trim();
+      const chatTitle = item.isGroup
+        ? item?.group_table?.Group_name || ""
+        : otherUser?.name || "";
 
-  }
-  
-
-
-
- 
-
-  function SearchConversations(event) {
-    console.log(event.target.value, "eventtt");
-
-    const value = event.target.value.toLowerCase();
-
-    const filtered = conversationData.filter((conversation) => {
-      const otherUser = conversation.user_members?.find(
-        (member) => Number(member.id) !== Number(user.id),
-      );
-
-      return otherUser?.name.toLowerCase().includes(value.toLowerCase().trim());
+      return chatTitle.toLowerCase().includes(query);
     });
+  }, [conversationData, filter, searchQuery, user?.id]);
 
-    console.log(conversationData, "ifhihfihjo");
-
-    console.log(filtered, "ededwfwfw");
-    setFilteredData(filtered);
+  if (loading) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#1d241b]">
+        <Spinner className="size-10 text-white" />
+      </div>
+    );
   }
 
-
-
-  console.log(filteredData,"filteredddddd")
-
-
-function filterBy(e) {
-  const name = e.currentTarget.name;
-
-
-  if (filter === name) {
-    return;
+  function filterBy(e) {
+    const name = e.currentTarget.name;
+    if (filter === name) return;
+    setFilter(name);
   }
-
-
-  setFilter(name);
-}
-     
-    console.log(filter,"nfinfufihuffifn")
-
 
   return (
     <>
@@ -152,7 +122,7 @@ function filterBy(e) {
           setGroupModal={setGroupModal}
           groupModal={groupModal}
           user={user}
-          conversationData={conversationData}
+          conversationData={conversationData || []}
         />
       )}
 
@@ -163,44 +133,11 @@ function filterBy(e) {
             C
           </div>
 
-          {/* <div className="flex flex-1 flex-col items-center gap-5 text-zinc-300">
-            <button className="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-white/10 hover:text-white">
-              ⌂
-            </button>
-
-            <button className="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-white/10 hover:text-white">
-              ▢
-            </button>
-
-            <button className="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-white/10 hover:text-white">
-              ♧
-            </button>
-
-            <button className="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-white/10 hover:text-white">
-              □
-            </button>
-
-            <button className="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-white/10 hover:text-white">
-              ▭
-            </button>
-
-            <button className="flex h-8 w-8 items-center justify-center rounded-md transition hover:bg-white/10 hover:text-white">
-              ▦
-            </button>
-          </div> */}
-
           <div className="mb-3 flex flex-col items-center gap-3">
             <p className="text-[8px] font-bold uppercase text-white">
               Messages
             </p>
           </div>
-
-          {/* <div className="relative mt-auto h-9 w-9 rounded-full bg-[#d8d0b8] text-black">
-            <div className="flex h-full w-full items-center justify-center text-xs font-black uppercase">
-              {user?.name?.charAt(0) || "U"}
-            </div>
-            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#121811] bg-[#22c55e]" />
-          </div> */}
         </div>
 
         {/* Conversation List */}
@@ -211,35 +148,34 @@ function filterBy(e) {
                 <h2 className="text-[15px] font-bold tracking-tight text-white">
                   Message
                 </h2>
-                <span className="mb-[1px] text-[9px] font-semibold text-zinc-400">
-                  {/* 20 new */}
-                </span>
               </div>
 
               <div className="flex items-center gap-1">
                 <button
                   onClick={OpenModal}
                   type="button"
+                  title="New direct conversation"
                   className="flex h-7 w-7 items-center justify-center rounded-md text-base font-bold text-zinc-300 transition hover:cursor-pointer hover:bg-white/10 hover:text-white"
                 >
                   +
                 </button>
 
-                <span
-                  onClick={() => {
-                    setGroupModal(true);
-                  }}
+                <button
+                  onClick={() => setGroupModal(true)}
+                  type="button"
+                  title="Create group"
                   className="flex h-7 w-7 items-center justify-center rounded-md text-white transition hover:cursor-pointer hover:bg-white/10"
                 >
                   <Users size={14} />
-                </span>
+                </button>
               </div>
             </div>
 
             <div className="relative">
               <input
                 placeholder="Search Chat..."
-                onChange={SearchConversations}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="h-8 w-full rounded-md border-none bg-white px-3 pr-8 text-[10px] font-semibold text-black outline-none placeholder:text-zinc-500"
               />
 
@@ -248,14 +184,38 @@ function filterBy(e) {
               </span>
             </div>
 
-              <div className="mt-4 flex items-center gap-2">
-              <button onClick={filterBy} name="All" className={`${filter == "All" ? "rounded-md text-black bg-white px-3 py-1.5 text-[9px] font-black uppercase" : "text-[9px] font-black uppercase"} `}>
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                onClick={filterBy}
+                name="All"
+                className={`${
+                  filter === "All"
+                    ? "rounded-md bg-white px-3 py-1.5 text-[9px] font-black uppercase text-black"
+                    : "text-[9px] font-black uppercase text-zinc-400 hover:text-white"
+                }`}
+              >
                 All
               </button>
-              <button onClick={filterBy} name="Unread" className={`${filter == "Unread" ? "rounded-md text-black bg-white px-3 py-1.5 text-[9px] font-black uppercase" : "text-[9px] font-black uppercase"} `}>
+              <button
+                onClick={filterBy}
+                name="Unread"
+                className={`${
+                  filter === "Unread"
+                    ? "rounded-md bg-white px-3 py-1.5 text-[9px] font-black uppercase text-black"
+                    : "text-[9px] font-black uppercase text-zinc-400 hover:text-white"
+                }`}
+              >
                 Unread
               </button>
-              <button onClick={filterBy} name="Groups" className={`${filter == "Groups" ? "rounded-md text-black bg-white px-3 py-1.5 text-[9px] font-black uppercase" : "text-[9px] font-black uppercase"} `}>
+              <button
+                onClick={filterBy}
+                name="Groups"
+                className={`${
+                  filter === "Groups"
+                    ? "rounded-md bg-white px-3 py-1.5 text-[9px] font-black uppercase text-black"
+                    : "text-[9px] font-black uppercase text-zinc-400 hover:text-white"
+                }`}
+              >
                 Groups
               </button>
             </div>
@@ -264,221 +224,105 @@ function filterBy(e) {
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
             <div className="mb-3">
               <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-300">
-                All Message
+                {filter === "All" ? "All Messages" : `${filter} Messages`}
               </p>
             </div>
-              
+
             <div className="space-y-1">
+              {displayedConversations.length === 0 ? (
+                <div className="py-8 text-center text-xs text-zinc-500">
+                  No conversations found
+                </div>
+              ) : (
+                displayedConversations.map((item) => {
+                  let chatName = "";
+                  let profileImg = null;
+                  let subtitle = "";
+                  let unreadCount = 0;
 
-            { filter == "ALL" ?   
-            
-              filteredData?.map((item) => {
-                const otherUser = user?.id === item.userOneId ? item.userTwo : item.userOne;
+                  if (item.isGroup) {
+                    chatName = item?.group_table?.Group_name || "Group";
+                    profileImg = item?.group_table?.Group_image;
+                    subtitle = item?.lastmessage || "Group conversation";
+                    const currentMember = item?.user_members?.find(
+                      (value) => Number(value?.id) === Number(user?.id)
+                    );
+                    unreadCount =
+                      currentMember?.conversation_members?.unread_count || 0;
+                  } else {
+                    const otherUser = item?.user_members?.find(
+                      (value) => Number(value?.id) !== Number(user?.id)
+                    );
+                    chatName = otherUser?.name || "Direct Message";
+                    profileImg = otherUser?.Profile_img;
+                    subtitle = item?.lastmessage || otherUser?.email || "";
+                    unreadCount =
+                      otherUser?.conversation_members?.unread_count || 0;
+                  }
 
-                let chatName = {};  
+                  return (
+                    <button
+                      type="button"
+                      className="group flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left transition hover:bg-white/10 active:scale-[0.99]"
+                      onClick={() => {
+                        setSelectedConversation(item.id);
+                        setConversationUserData(item);
+                      }}
+                      key={item.id}
+                    >
+                      {profileImg ? (
+                        <img
+                          src={profileImg}
+                          alt={chatName}
+                          className="h-10 w-10 shrink-0 rounded-full object-cover text-xl font-bold text-zinc-500"
+                        />
+                      ) : (
+                        <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-[11px] font-black uppercase text-black">
+                          {chatName?.charAt(0) || "U"}
+                          <span className="absolute bottom-[-1px] right-[-1px] h-2.5 w-2.5 rounded-full border-2 border-[#1d241b] bg-[#22c55e]" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-[11px] font-bold text-white">
+                            {chatName}
+                          </p>
 
-                if (item.isGroup) {
-                  chatName.name = item?.group_table?.Group_name;
-                  chatName.Profile_img = item?.group_table?.Group_image
-                } else {
-                  chatName = item?.user_members?.find((value) => {
-                    return value?.id != user?.id;
-                  });
-                }
+                          {item.lastmessageDate && (
+                            <span className="text-[8px] font-semibold uppercase text-zinc-300">
+                              {new Date(item.lastmessageDate).toLocaleTimeString(
+                                "en-IN",
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                }
+                              )}
+                            </span>
+                          )}
+                        </div>
 
-                return (
-                  <button
-                    type="button"
-                    className="group flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left transition hover:bg-white/10 active:scale-[0.99]"
-                    onClick={() => {
-                      setSelectedConversation(item.id);
-                      setConversationUserData(item);
-                    }}
-                    key={item.id}>
-                    {chatName?.Profile_img ? (
-                       <img
-                      src={chatName?.Profile_img}
-                      className="flex h-10 rounded-full  w-10 items-center justify-center text-xl font-bold text-zinc-500"
-                    ></img>
-                    ) : (
-                      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-[11px] font-black uppercase text-black">
-                        {chatName?.name?.charAt(0)}
-
-                        <span className="absolute bottom-[-1px] right-[-1px] h-2.5 w-2.5 rounded-full border-2 border-[#1d241b] bg-[#22c55e]" />
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-[11px] font-bold text-white">
-                          {chatName?.name}
+                        <p className="mt-0.5 truncate text-[9px] font-medium text-zinc-400">
+                          {subtitle}
                         </p>
-
-                        <span className="text-[8px] font-semibold uppercase text-zinc-300">
-                          {new Date(item.lastmessageDate).toLocaleTimeString("en-IN",{
-                            hour : "2-digit",minute : "2-digit"
-                          })}
-                        </span>
                       </div>
 
-                      <p className="mt-0.5 truncate text-[9px] font-medium text-zinc-400">
-                        {chatName?.email}
-                      </p>
-                    </div>
-                    {console.log(chatName,"finibguibg")}
-                      {chatName?.conversation_members?.unread_count > 0 &&
-                    <div className="h-4 min-w-4 rounded-full bg-[#7c5cff] px-1 text-center text-[9px] font-bold leading-4 text-white  transition ">
-                      {chatName?.conversation_members?.unread_count}
-                    </div>
-                    }
-                  </button>
-                );
-              })
-              
-              : 
-              filter == "Groups" ? 
-              (
-                  filteredData?.map((item) => {
-                    if(!item.isGroup)return;
-
-                const otherUser = user?.id === item.userOneId ? item.userTwo : item.userOne;
-
-                let chatName = {};  
-
-                if (item.isGroup) {
-                  chatName.name = item?.group_table?.Group_name;
-                  chatName.Profile_img = item?.group_table?.Group_image
-                } else {
-                  chatName = item?.user_members?.find((value) => {
-                    return value?.id != user?.id;
-                  });
-                }
-                console.log(item,"itemmmmmmmm")
-                console.log(chatName, "miooifnfoi");
-
-                return (
-                  <button
-                    type="button"
-                    className="group flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left transition hover:bg-white/10 active:scale-[0.99]"
-                    onClick={() => {
-                      setSelectedConversation(item.id);
-                      setConversationUserData(item);
-                    }}
-                    key={item.id}>
-                    {chatName?.Profile_img ? (
-                       <img
-                      src={chatName?.Profile_img}
-                      className="flex h-10 rounded-full  w-10 items-center justify-center text-xl font-bold text-zinc-500"
-                    ></img>
-                    ) : (
-                      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-[11px] font-black uppercase text-black">
-                        {chatName?.name?.charAt(0)}
-
-                        <span className="absolute bottom-[-1px] right-[-1px] h-2.5 w-2.5 rounded-full border-2 border-[#1d241b] bg-[#22c55e]" />
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-[11px] font-bold text-white">
-                          {chatName?.name}
-                        </p>
-
-                        <span className="text-[8px] font-semibold uppercase text-zinc-300">
-                          {/* 12 pm */}
-                        </span>
-                      </div>
-
-                      <p className="mt-[2px] truncate text-[9px] font-medium text-zinc-400">
-                        {chatName?.email}
-                      </p>
-                    </div>
-
-                    <div className="h-4 min-w-4 rounded-full bg-[#7c5cff] px-1 text-center text-[9px] font-bold leading-4 text-white opacity-0 transition group-hover:opacity-100">
-                      2
-                    </div>
-                  </button>
-                );
-              })
-
-
-
-              )
-              :
-
-              (
-                 filteredData?.map((item) => {
-                const otherUser = user?.id === item.userOneId ? item.userTwo : item.userOne;
-
-                let chatName = {};  
-
-                if (item.isGroup) {
-                  chatName.name = item?.group_table?.Group_name;
-                  chatName.Profile_img = item?.group_table?.Group_image
-                } else {
-                  chatName = item?.user_members?.find((value) => {
-                    return value?.id != user?.id;
-                  });
-                }
-                console.log(item,"itemmmmmmmm")
-                console.log(chatName, "miooifnfoi");
-
-                return (
-                  <button
-                    type="button"
-                    className="group flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left transition hover:bg-white/10 active:scale-[0.99]"
-                    onClick={() => {
-                      setSelectedConversation(item.id);
-                      setConversationUserData(item);
-                    }}
-                    key={item.id}>
-                    {chatName?.Profile_img ? (
-                       <img
-                      src={chatName?.Profile_img}
-                      className="flex h-10 rounded-full  w-10 items-center justify-center text-xl font-bold text-zinc-500"
-                    ></img>
-                    ) : (
-                      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-[11px] font-black uppercase text-black">
-                        {chatName?.name?.charAt(0)}
-
-                        <span className="absolute bottom-[-1px] right-[-1px] h-2.5 w-2.5 rounded-full border-2 border-[#1d241b] bg-[#22c55e]" />
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-[11px] font-bold text-white">
-                          {chatName?.name}
-                        </p>
-
-                        <span className="text-[8px] font-semibold uppercase text-zinc-300">
-                          {/* 12 pm */}
-                        </span>
-                      </div>
-
-                      <p className="mt-[2px] truncate text-[9px] font-medium text-zinc-400">
-                        {chatName?.email}
-                      </p>
-                    </div>
-
-                    <div className="h-4 min-w-4 rounded-full bg-[#7c5cff] px-1 text-center text-[9px] font-bold leading-4 text-white opacity-0 transition group-hover:opacity-100">
-                      2
-                    </div>
-                  </button>
-                );
-              })
-              )
-
-              }
+                      {unreadCount > 0 && (
+                        <div className="h-4 min-w-4 rounded-full bg-[#7c5cff] px-1 text-center text-[9px] font-bold leading-4 text-white">
+                          {unreadCount}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })
+              )}
             </div>
           </div>
 
           <div className="border-t border-black/20 bg-[#1b2119] px-3 py-3">
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
-                <div>
-                  <NavUser user={user} />
-                </div>
+                <NavUser user={user} />
               </div>
-
-
             </div>
           </div>
         </div>

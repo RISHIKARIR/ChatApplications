@@ -1,15 +1,13 @@
-let BaseUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+const BaseUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
+export async function Apifetch(url, options = {}) {
+  const isFormData = options?.body instanceof FormData;
 
-console.log(BaseUrl,"baseeeeee")
-
-
-export async function Apifetch(url, options) {
-
-  const isFormData = options.body instanceof FormData;
-
-  const headers = isFormData ? {} : { "content-type" : "application/json"}
-
+  const defaultHeaders = isFormData ? {} : { "content-type": "application/json" };
+  const headers = {
+    ...defaultHeaders,
+    ...(options?.headers || {}),
+  };
 
   let response = await fetch(`${BaseUrl}/${url}`, {
     ...options,
@@ -17,30 +15,34 @@ export async function Apifetch(url, options) {
     credentials: "include",
   });
 
-
-  
-  
   if (response.status === 401) {
-    response = await fetch(`${BaseUrl}/auth/generateAccess`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
-      credentials: "include",
-    });
+    try {
+      const refreshResponse = await fetch(`${BaseUrl}/auth/generateAccess`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        credentials: "include",
+      });
 
-    if (!response.ok) {
-      window.location.href = "/login";
-      return;
+      if (!refreshResponse.ok) {
+        if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+          window.location.href = "/login";
+        }
+        return response;
+      }
+
+      response = await fetch(`${BaseUrl}/${url}`, {
+        ...options,
+        headers,
+        credentials: "include",
+      });
+    } catch (refreshErr) {
+      console.error("Token refresh failed:", refreshErr);
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
     }
-
-    response = await fetch(`${BaseUrl}/${url}`, {
-      ...options,
-      headers: {
-        "content-type": "application/json",
-      },
-      credentials: "include",
-    });
   }
 
   return response;
