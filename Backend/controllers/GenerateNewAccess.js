@@ -15,18 +15,25 @@ export const GenerateNewAccess = async (req,res)=>{
 
     try {
 
-    if(!token)return res.status(401).json({
+    if(!token){
+
+        console.log("token pe ftaa");
+        return res.status(401).json({
         message : "Refresh token expired or Token Invalid",
         success : false,
         data : "refreshexpired"
     })
+}
 
     const decoded = jwt.verify(token,process.env.JWT_REFRESH_SECRET_KEY);
 
-    if(!decoded)return res.status(401).json({
+    if(!decoded){
+        console.log("decode pe fta");
+        return res.status(401).json({
         message : "Token not valid",
         success : false
     })
+}
 
     let user = await createUser.findOne({where : {email : decoded.email}});
 
@@ -37,7 +44,8 @@ export const GenerateNewAccess = async (req,res)=>{
 
 
     console.log(user,"user hai");
-
+    console.log(token,"token hai");
+    console.log(user,"userrrrr")
 
     const comparedToken = await bcrypt.compare(token,user.refreshtoken);
 
@@ -95,6 +103,7 @@ export const GenerateNewAccess = async (req,res)=>{
     }catch(err){
 
 
+        console.log("error ftaaaa");
 
         console.log(err,"internal server error");
         return res.status(500).json({

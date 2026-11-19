@@ -10,6 +10,7 @@ import messages from "./routes/messages.routes.js";
 import cors from "cors";
 import mediaRoute from "./routes/media.route.js"
 import groupRoute from "./routes/groupRoute.js"
+import { redis } from "./db/redis.js";
 
 
 import http, { createServer } from "http";
@@ -33,6 +34,16 @@ export const io = new Server(server,{
 
 
 
+async function init(){
+    try{
+        
+    const initialise =  await redis.call("BF.RESERVE","gamertags",0.01,200000)
+    console.log(`Bloom Filter status is ${initialise}`);
+    }catch(err){
+        console.log(err);
+    }
+}
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
@@ -42,8 +53,7 @@ app.use(cors({ origin: [process.env.CLIENT_URL], credentials: true ,methods: ["G
 connectDb();
 const path = process.env.PORT || 5000;
 
-// seq.sync({alter : true});
-
+seq.sync({alter : true});
 
 
 
@@ -60,8 +70,7 @@ app.use("/auth", authRoutes);
 // export const  server = http.createServer(app);
 
 initialiseSocket(io);
-
-
+// init();
 
 
 // initialiseSocket(server);

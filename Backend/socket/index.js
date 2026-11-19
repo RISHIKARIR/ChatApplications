@@ -244,7 +244,7 @@ export const initialiseSocket = (io) => {
 
     socket.on(
       "edit_message",
-      WithinConversation(async (data, callback) => {
+      WithinConversation(socket,async (data, callback) => {
         console.log(data, "ifiofhfi");
         const { message, message_id, conversation_id } = data;
 
@@ -299,7 +299,7 @@ export const initialiseSocket = (io) => {
 
     socket.on(
       "delete_message",
-      WithinConversation(async (data, callback) => {
+      WithinConversation(socket,async (data, callback) => {
         const messageId = data.deletedMessage.id;
         const conversationId = data.deletedMessage.conversation_id;
 

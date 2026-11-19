@@ -13,7 +13,9 @@ export const seq = new Sequelize(
         require: true,
         rejectUnauthorized: false,
       },
+      
     },
+    logging : false
   }
 );
 

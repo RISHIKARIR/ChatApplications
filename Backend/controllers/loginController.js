@@ -20,7 +20,7 @@ export const login = async (req, res) => {
 
     const user = await createUser.findOne({ where: { email: email } });
 
-    console.log(user, "user hai");
+    console.log(user, "user haiiiiii");
 
     if (!user) {
       return res.status(400).json({
@@ -62,7 +62,7 @@ export const login = async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite : "none",
-      maxAge:  15 * 60 * 1000,
+      maxAge:  15 * 60 * 100,
     });
 
     res.cookie("refreshtoken", refreshtoken, {
@@ -83,6 +83,7 @@ export const login = async (req, res) => {
     return res.json({
       message: "User logged in Succesfully",
       success: true,
+      user
     });
   } catch (err) {
     console.log(err, "rjijirji");

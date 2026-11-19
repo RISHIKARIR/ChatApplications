@@ -4,6 +4,8 @@ import { conversation_members } from "../../models/conversation.js";
 export const WithinConversation = (socket,handler)=>{
     return async function(payload,callback){
 
+
+    console.log(socket.handshake,'fniofnfpoinfoin')
     const userId = Number(socket.handshake.query.UserId);
     const conversationId = payload.conversation_id;
 
