@@ -35,8 +35,6 @@ export const register = async (req, res) => {
   try {
     const isTaken = await bloomExists(name);
 
-    console.log(isTaken, "isketajhuhuh");
-
     if (isTaken == 1) {
       const existingTag = await createUser.findOne({
         where: { name },
@@ -46,7 +44,7 @@ export const register = async (req, res) => {
         return res.status(400).json({
           message: "GamerTag is already taken",
           success: false,
-          reason: "GAMER_TAG"
+          reason: "GAMER_TAG",
         });
       }
     }
@@ -80,8 +78,6 @@ export const register = async (req, res) => {
       },
     );
 
-
-
     refreshtoken = await bcrypt.hash(refreshtoken, 10);
 
     const user = await createUser.create({
@@ -91,10 +87,9 @@ export const register = async (req, res) => {
       refreshtoken: refreshtoken,
     });
 
-      const bloom = await createBloom(name);
+    const bloom = await createBloom(name);
 
-
-          res.cookie("accesstoken", accesstokentoken, {
+    res.cookie("accesstoken", accesstokentoken, {
       httpOnly: true,
       secure: true,
       sameSite: "none",
@@ -107,9 +102,6 @@ export const register = async (req, res) => {
       sameSite: "none",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
-  
-
-      
 
     return res.status(200).json({
       message: "User has been Successfully created",
