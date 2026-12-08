@@ -5,6 +5,7 @@ import { GenerateNewAccess } from "../controllers/GenerateNewAccess.js"
 import { logout } from '../controllers/logoutConroller.js';
 import { Authme } from '../controllers/auth.Controller.js';
 import { verifytoken } from '../middlewares/auth.middlewares.js';
+import { rateLimiter } from '../middlewares/rateLimiter.js';
 
 
 const router = express.Router();

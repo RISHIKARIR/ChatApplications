@@ -24,7 +24,6 @@ const server = createServer(app);
 
 
 
-console.log(process.env.CLIENT_URL,"hfiuhffuihbfu");
 export const io = new Server(server,{
     cors : {
         origin : process.env.CLIENT_URL,

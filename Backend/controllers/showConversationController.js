@@ -45,7 +45,6 @@ export const showConversations = async (req, res) => {
     });
 
 
-    console.log(conversations,"nfjkfnjkfnfjk")
 
     return res.status(200).json({
       message: "All conversations Returned",

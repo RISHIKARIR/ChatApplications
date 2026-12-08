@@ -5,7 +5,7 @@ const refreshRate = 10;
 
 function tokenBucketAlgorithm(ip) {
   let bucket = buckets.get(ip);
-
+//
   if (!bucket) {
     bucket = {
       tokens: Limit,
@@ -24,8 +24,10 @@ function tokenBucketAlgorithm(ip) {
   const new_tokens = elapsedTime / refreshRate;
 
   bucket.tokens = Math.min(Limit, bucket.tokens + new_tokens);
+  bucket.last_time = Date.now();
 
-  if (bucket.tokens <= 0) {
+
+  if (bucket.tokens < 1) {
     buckets.set(ip, bucket);
     return false;
   }

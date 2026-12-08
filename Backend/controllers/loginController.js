@@ -20,7 +20,6 @@ export const login = async (req, res) => {
 
     const user = await createUser.findOne({ where: { email: email } });
 
-    console.log(user, "user haiiiiii");
 
     if (!user) {
       return res.status(400).json({
