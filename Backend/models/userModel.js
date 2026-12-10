@@ -17,7 +17,11 @@ import { conversation } from "./conversation.js";
       allowNull: true,
       defaultValue: null,
     },
-
+    google_id : {
+      type : DataTypes.TEXT,
+      allowNull : true,
+      unique : true
+    },
     name: {
       type: DataTypes.STRING,
       allowNull: false,

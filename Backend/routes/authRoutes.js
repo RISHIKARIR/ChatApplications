@@ -13,6 +13,7 @@ const router = express.Router();
 
 
 router.post('/register',rateLimiter,register)
+
 router.post('/login',rateLimiter,login)
 router.post('/generateAccess',GenerateNewAccess)
 router.post('/logout',logout)
