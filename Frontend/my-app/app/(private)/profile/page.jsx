@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   Filter,
   Search,
@@ -15,6 +15,9 @@ import { userAuthContext } from "../../context/authContext";
 import { profileUser } from "../../config/profile";
 import { Spinner } from "@/components/ui/spinner";
 import { useImageUpload } from "../../../hooks/usePreviewImage";
+
+const labelClass =
+  "font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground";
 
 function ProfilePage() {
   const { user, loading } = useContext(userAuthContext);
@@ -58,9 +61,11 @@ function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center bg-black">
-        <Spinner className="size-10 text-white" />
-        <h1 className="ml-3 mt-2 text-white">Loading...</h1>
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 bg-background">
+        <Spinner className="size-6 text-muted-foreground" />
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          Loading profile
+        </p>
       </div>
     );
   }
@@ -135,77 +140,77 @@ function ProfilePage() {
   }
 
   return (
-    <div className="flex min-h-screen justify-center bg-[#222126] text-white">
-      <div className="mx-auto flex w-full items-center justify-center rounded-2xl border border-white/5 bg-[#0d0b10] shadow-2xl shadow-black/30">
-        <main className="min-w-0 justify-center bg-[#0d0b10]">
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col border-x border-border">
+        <main className="min-w-0 flex-1">
           {/* Top Bar */}
-          <div className="flex flex-col items-center gap-4 border-b border-white/5 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-border px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#282633] text-zinc-300">
-                <User size={22} />
+              <div className="flex h-9 w-9 items-center justify-center border border-border bg-secondary">
+                <User size={16} />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-white">
-                  Account Settings
+                <h1 className="text-base font-medium tracking-tight">
+                  Account settings
                 </h1>
-                <p className="mt-1 text-sm text-zinc-500">
-                  Here you can update information about your account
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                  Manage your identity and profile
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative w-full sm:w-65">
+              <div className="relative w-full sm:w-64">
                 <Search
-                  size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
                 <input
                   type="text"
                   placeholder="Search..."
-                  className="h-9 w-full rounded-md border border-white/5 bg-[#25222b] pl-9 pr-12 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-[#6d35ff]/60"
+                  className="h-9 w-full border border-border bg-transparent pl-9 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-zinc-500">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 border border-border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em] text-muted-foreground">
                   ⌘F
                 </span>
               </div>
 
               <button
                 type="button"
-                className="flex h-9 items-center justify-center gap-2 rounded-md border border-white/5 bg-[#272530] px-4 text-sm font-semibold text-white transition hover:bg-[#322f3c]"
+                className="flex h-9 items-center justify-center gap-2 border border-border bg-transparent px-4 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
               >
-                <Filter size={15} />
+                <Filter size={13} />
                 Filter
               </button>
             </div>
           </div>
 
           {/* Form Area */}
-          <div className="px-5 py-6 sm:px-6 lg:px-7">
-            <section className="max-w-135">
+          <div className="px-5 py-6 sm:px-8">
+            <section className="max-w-2xl">
               {/* Profile Upload */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[#2b2934]">
+              <div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start">
+                <div className="h-16 w-16 shrink-0 overflow-hidden border border-border bg-secondary">
                   {preview || user?.user_image ? (
                     <img
                       src={preview || user?.user_image}
                       alt="Profile"
-                      className="flex h-full w-full object-cover text-xl font-bold text-zinc-500"
+                      className="flex h-full w-full object-cover grayscale"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-500 text-xl font-bold text-zinc-900">
-                      <p>{user?.name?.charAt(0) || "U"}</p>
+                    <div className="flex h-full w-full items-center justify-center font-mono text-lg font-semibold text-muted-foreground">
+                      {user?.name?.charAt(0)?.toUpperCase() || "U"}
                     </div>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-zinc-200">
+                  <p className="text-xs leading-5 text-foreground">
                     Upload a profile picture to personalize your workspace and
                     help collaborators identify you.
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    The recommended size is 400x400px and less than 1Mb.
+                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                    Recommended 400 × 400px · under 1MB
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -214,10 +219,10 @@ function ProfilePage() {
                       onClick={() => {
                         uploadRef.current?.click();
                       }}
-                      className="flex h-8 items-center gap-2 rounded-md bg-[#2a2731] px-3 text-xs font-semibold text-zinc-100 transition hover:bg-[#34313d]"
+                      className="flex h-8 items-center gap-2 border border-border bg-transparent px-3 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors hover:border-foreground"
                     >
-                      <Upload size={13} />
-                      Change Profile
+                      <Upload size={12} />
+                      Change profile
                     </button>
                     <input
                       name="upload"
@@ -242,35 +247,35 @@ function ProfilePage() {
                         removeImage();
                         handleFileChange(null);
                       }}
-                      className="flex h-8 items-center gap-2 rounded-md bg-[#2a2731] px-3 text-xs font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                      className="flex h-8 items-center gap-2 border border-border bg-transparent px-3 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <Trash2 size={13} />
-                      Remove Profile
+                      <Trash2 size={12} />
+                      Remove profile
                     </button>
                   </div>
                 </div>
               </div>
 
               {/* Inputs */}
-              <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-5">
                   {userArray?.map((item, idx) => {
                     const isEditing = editing === idx;
 
                     return (
-                      <div key={item.name || idx}>
-                        <div className="flex gap-5 text-xs font-medium">
-                          <label className="mb-2 flex items-center text-xs font-medium text-zinc-500">
+                      <div key={item.name || idx} className="border border-border p-4">
+                        <div className="flex items-start gap-3">
+                          <label className="mt-0.5 text-muted-foreground">
                             {item.icon}
                           </label>
 
-                          <div className="flex flex-col gap-1 text-xs font-medium">
-                            {item.label}
+                          <div className="flex min-w-0 flex-1 flex-col gap-2">
+                            <p className={labelClass}>{item.label}</p>
 
                             {isEditing ? (
                               <div>
                                 <input
-                                  className="h-10 w-full rounded-md border border-white/5 bg-[#24212a] px-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-[#6d35ff]/60"
+                                  className="h-10 w-full border border-border bg-transparent px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-foreground"
                                   placeholder={`Enter ${item.label.toLowerCase()}`}
                                   value={form[item.name] || ""}
                                   name={item.name}
@@ -278,14 +283,14 @@ function ProfilePage() {
                                     handleFieldInputChange(e, item);
                                   }}
                                 />
-                                <div className="my-3 flex gap-3">
+                                <div className="my-3 flex gap-2">
                                   <button
                                     type="button"
                                     disabled={
                                       !form[item.name] ||
                                       form[item.name].trim() === ""
                                     }
-                                    className="rounded-lg border bg-[#6d35ff] p-2 disabled:bg-[#6d35ff]/60"
+                                    className="h-8 border border-foreground bg-foreground px-3 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
                                     onClick={() => {
                                       saveFieldChanges(item);
                                     }}
@@ -294,7 +299,7 @@ function ProfilePage() {
                                   </button>
                                   <button
                                     type="button"
-                                    className="rounded-lg border bg-transparent p-2"
+                                    className="h-8 border border-border bg-transparent px-3 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                                     onClick={() => {
                                       setFormData((prev) => ({
                                         ...prev,
@@ -308,14 +313,15 @@ function ProfilePage() {
                                 </div>
                               </div>
                             ) : (
-                              <div className="flex items-center gap-5">
-                                <p className="text-xs font-medium">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="truncate text-sm">
                                   {saveForm[item.name]?.trim() !== ""
                                     ? saveForm[item.name]
                                     : item.user || "Not set"}
                                 </p>
                                 <button
                                   type="button"
+                                  className="text-muted-foreground transition-colors hover:text-foreground"
                                   onClick={() => {
                                     setFormData((prev) => ({
                                       ...prev,
@@ -324,7 +330,7 @@ function ProfilePage() {
                                     setEditing(idx);
                                   }}
                                 >
-                                  <SquarePen size={18} />
+                                  <SquarePen size={15} />
                                 </button>
                               </div>
                             )}
@@ -340,38 +346,34 @@ function ProfilePage() {
                 type="button"
                 disabled={notAllowed || saveLoading}
                 onClick={saveChanges}
-                className="mt-5 flex h-10 items-center gap-2 rounded-md bg-[#6d35ff] px-4 text-sm font-semibold text-white transition hover:bg-[#7c4dff] disabled:bg-[#6d35ff]/60"
+                className="mt-6 flex h-10 items-center gap-2 bg-foreground px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Save Changes {saveLoading && <Spinner />}
+                Save changes {saveLoading && <Spinner className="size-3.5" />}
               </button>
 
               {/* Divider */}
-              <div className="my-6 h-px w-full bg-white/5" />
+              <div className="my-8 h-px w-full bg-border" />
 
               {/* Danger Zone */}
-              <div className="relative rounded-lg border border-red-500/70 px-4 py-4">
-                <span className="absolute -top-3 left-3 rounded bg-red-500 px-2 py-1 text-[11px] font-semibold text-white">
-                  Danger Zone
+              <div className="relative border border-border px-4 py-5">
+                <span className="absolute -top-2.5 left-3 bg-background px-2 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  Danger zone
                 </span>
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-sm font-semibold text-white">
-                      Delete Account
-                    </h2>
-                    <p className="mt-3 text-sm text-zinc-500">
-                      Delete your account and all of your data
-                    </p>
-                    <p className="mt-1 text-sm text-red-400">
-                      This action is permanent and irreversible.
+                    <h2 className="text-sm font-medium">Delete account</h2>
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                      Delete your account and all of your data. This action is
+                      permanent and irreversible.
                     </p>
                   </div>
 
                   <button
                     type="button"
-                    className="h-8 rounded-md bg-[#2a2731] px-4 text-xs font-semibold text-red-400 transition hover:bg-red-500 hover:text-white"
+                    className="h-8 shrink-0 border border-border bg-transparent px-4 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                   >
-                    Delete Account
+                    Delete account
                   </button>
                 </div>
               </div>

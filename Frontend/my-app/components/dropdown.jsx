@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,9 +62,9 @@ export default function Dropdown({
       />
 
       {preview?.length > 0 && (
-        <div className="absolute bottom-20 left-4 z-50 w-fit max-w-[90vw] rounded-xl border border-gray-200 bg-white p-3 shadow-xl sm:left-20">
+        <div className="absolute bottom-20 left-4 z-50 w-fit max-w-[90vw] border border-border bg-popover p-3 text-popover-foreground shadow-lg sm:left-20">
           <div className="mb-2 flex items-center justify-between gap-4">
-            <p className="flex items-center gap-2 text-xs font-medium text-gray-700">
+            <p className="flex items-center gap-2 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
               {preview.length} file{preview.length > 1 ? "s" : ""} selected{" "}
               {uploading && <Spinner className="size-3" />}
             </p>
@@ -76,7 +75,7 @@ export default function Dropdown({
                 e.stopPropagation();
                 clearAllFiles();
               }}
-              className="rounded-md px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50"
+              className="border border-border px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
               Clear
             </button>
@@ -86,12 +85,12 @@ export default function Dropdown({
             {preview.map((item, index) => (
               <div
                 key={index}
-                className="relative h-[70px] w-[80px] shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100"
+                className="relative h-[70px] w-[80px] shrink-0 overflow-hidden border border-border bg-secondary"
               >
                 <img
                   src={item}
                   alt={`preview-${index}`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover grayscale"
                 />
 
                 <button
@@ -100,9 +99,9 @@ export default function Dropdown({
                     e.stopPropagation();
                     removeFile(index);
                   }}
-                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white hover:bg-black"
+                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center bg-foreground text-background transition-opacity hover:opacity-80"
                 >
-                  <X size={12} />
+                  <X size={11} />
                 </button>
               </div>
             ))}
@@ -111,9 +110,9 @@ export default function Dropdown({
               onClick={() => {
                 uploadref.current?.click();
               }}
-              className="flex h-[70px] w-20 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg border border-gray-200 bg-gray-100 text-xs font-bold text-gray-700 hover:bg-gray-200"
+              className="flex h-[70px] w-20 shrink-0 cursor-pointer items-center justify-center gap-1 border border-dashed border-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
-              Add <CirclePlus size={14} />
+              Add <CirclePlus size={13} />
             </div>
           </div>
         </div>
@@ -123,7 +122,7 @@ export default function Dropdown({
         <DropdownMenuTrigger asChild>
           <span className="cursor-pointer">{open}</span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="bg-[#1f1f1f] text-white">
+        <DropdownMenuContent>
           {config?.map((item) => {
             return (
               <DropdownMenuGroup
@@ -131,7 +130,7 @@ export default function Dropdown({
                 onClick={() => {
                   uploadref.current?.click();
                 }}
-                className="flex cursor-pointer items-center text-white hover:bg-white/10"
+                className="flex cursor-pointer items-center"
               >
                 <DropdownMenuItem className="cursor-pointer">
                   {item.icon}

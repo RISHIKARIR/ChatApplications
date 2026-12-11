@@ -41,11 +41,13 @@ export function EditDialog({ open, setOpen, editMessage }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="border border-white/10 bg-[#1f1f1f] text-white sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <form onSubmit={handleEditUserMessage}>
           <DialogHeader>
-            <DialogTitle>Edit message</DialogTitle>
-            <DialogDescription className="text-zinc-400">
+            <DialogTitle className="font-mono text-[11px] uppercase tracking-[0.14em]">
+              Edit message
+            </DialogTitle>
+            <DialogDescription>
               This message will be marked as edited.
             </DialogDescription>
           </DialogHeader>
@@ -59,7 +61,7 @@ export function EditDialog({ open, setOpen, editMessage }) {
                 id="edit-message-input"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="border-white/10 bg-white/5 text-white"
+                className="h-11 border-border bg-transparent focus-visible:border-foreground focus-visible:ring-0"
                 autoFocus
               />
             </div>
@@ -69,18 +71,14 @@ export function EditDialog({ open, setOpen, editMessage }) {
             <DialogClose asChild>
               <Button
                 variant="outline"
-                className="border-white/10 bg-transparent text-white hover:bg-white/10"
+                className="border-border bg-transparent"
                 type="button"
               >
                 Cancel
               </Button>
             </DialogClose>
-            <Button
-              className="bg-green-600 hover:bg-green-700"
-              type="submit"
-              disabled={!message.trim()}
-            >
-              Save Changes
+            <Button type="submit" disabled={!message.trim()}>
+              Save changes
             </Button>
           </DialogFooter>
         </form>

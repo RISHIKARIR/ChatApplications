@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ModalProvider } from "./context/modalContext";
@@ -10,14 +11,9 @@ import { SocketProvider } from "./context/socketContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -34,22 +30,23 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn(
-        "h-full antialiased font-sans",
-        geistSans.variable,
-        geistMono.variable,
-        inter.variable
+        "h-full antialiased",
+        inter.variable,
+        jetbrainsMono.variable
       )}
     >
-      <body className="min-h-full flex flex-col bg-black text-white">
-        <Authprovider>
-          <SocketProvider>
-            <ModalProvider>
-              {children}
-              <NewConvoModal />
-            </ModalProvider>
-          </SocketProvider>
-        </Authprovider>
-        <Toaster richColors position="top-center" />
+      <body className="flex min-h-full flex-col bg-background text-foreground">
+        <TooltipProvider>
+          <Authprovider>
+            <SocketProvider>
+              <ModalProvider>
+                {children}
+                <NewConvoModal />
+              </ModalProvider>
+            </SocketProvider>
+          </Authprovider>
+          <Toaster position="top-center" theme="dark" />
+        </TooltipProvider>
       </body>
     </html>
   );

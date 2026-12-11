@@ -47,7 +47,7 @@ function Messages({
 
   return (
     <div>
-      <ul className="space-y-9">
+      <ul className="space-y-8">
         {showChats?.data?.map((item) => {
           const isSender = Number(user?.id) === Number(item.senderId);
           const hasMedia = item.media && item.media.length > 0;
@@ -59,15 +59,15 @@ function Messages({
               className={`flex ${isSender ? "justify-end" : "justify-start"}`}
             >
               {isSender ? (
-                <div className="flex max-w-[70%] items-start gap-3">
-                  <div className="order-2 mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-xs font-black uppercase text-black ring-1 ring-white/10">
+                <div className="flex max-w-[72%] items-start gap-3">
+                  <div className="order-2 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-border bg-secondary font-mono text-[10px] font-semibold uppercase">
                     {user?.name?.charAt(0) || "U"}
                   </div>
 
-                  <div className="order-1">
-                    <p className="mb-1 text-right text-[10px] font-bold uppercase text-white/90">
-                      YOU{" "}
-                      <span className="ml-1 text-zinc-400">
+                  <div className="order-1 flex flex-col items-end">
+                    <p className="mb-1.5 flex items-center gap-2 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                      You
+                      <span className="text-muted-foreground/60">
                         {item.createdAt
                           ? new Date(item.createdAt).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -77,9 +77,9 @@ function Messages({
                       </span>
                     </p>
 
-                    <div className="rounded-md bg-[#d9ded2] px-4 py-3 text-black shadow-md shadow-black/20">
+                    <div className="border border-foreground bg-foreground px-4 py-3 text-background">
                       {item.isDeleted ? (
-                        <p className="italic text-zinc-600">Message Deleted</p>
+                        <p className="text-xs italic opacity-60">Message Deleted</p>
                       ) : (
                         <div>
                           {hasMedia && (
@@ -89,7 +89,7 @@ function Messages({
                                   src={item.media[0].url}
                                   alt="media"
                                   onClick={() => handleImageModal(item.media)}
-                                  className="h-32 w-32 cursor-pointer rounded-md object-cover hover:opacity-90"
+                                  className="h-32 w-32 cursor-pointer border border-background/20 object-cover opacity-95 hover:opacity-100"
                                 />
                               ) : (
                                 <div
@@ -98,20 +98,20 @@ function Messages({
                                 >
                                   <img
                                     src={item.media[0].url}
-                                    className="h-20 w-20 rounded-md object-cover"
+                                    className="h-20 w-20 border border-background/20 object-cover"
                                     alt="media preview"
                                   />
-                                  <div className="flex h-20 w-20 items-center justify-center rounded-md bg-zinc-300 text-xs font-bold text-black">
-                                    +{item.media.length - 1} photos
+                                  <div className="flex h-20 w-20 items-center justify-center border border-background/20 font-mono text-[10px] font-medium uppercase tracking-[0.1em]">
+                                    +{item.media.length - 1}
                                   </div>
                                 </div>
                               )}
                             </div>
                           )}
 
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between gap-3">
                             {item.message && (
-                              <p className="break-words text-[12px] font-semibold leading-relaxed text-black">
+                              <p className="break-words text-xs leading-relaxed">
                                 {item.message}
                               </p>
                             )}
@@ -120,22 +120,21 @@ function Messages({
                               <DropdownMenuTrigger asChild>
                                 <button
                                   type="button"
-                                  className="p-1 opacity-50 hover:opacity-100"
+                                  className="p-1 opacity-40 transition-opacity hover:opacity-100"
                                 >
-                                  <EllipsisVertical size={15} />
+                                  <EllipsisVertical size={14} />
                                 </button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent className="border border-white/10 bg-[#111111] text-white">
+                              <DropdownMenuContent>
                                 <DropdownMenuGroup>
                                   <DropdownMenuItem
                                     onClick={() => handleEditUserMessage(item)}
-                                    className="focus:bg-white/10 focus:text-white"
                                   >
                                     <SquarePen className="mr-2 h-4 w-4" /> Edit
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
+                                    variant="destructive"
                                     onClick={() => handleDeleteUserMessage(item)}
-                                    className="text-red-500 focus:bg-red-500 focus:text-white"
                                   >
                                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                                   </DropdownMenuItem>
@@ -146,7 +145,7 @@ function Messages({
                         </div>
                       )}
 
-                      <p className="mt-2 text-right text-[9px] font-semibold text-zinc-600">
+                      <p className="mt-2 text-right font-mono text-[8px] uppercase tracking-[0.14em] opacity-50">
                         <span>
                           {item.isSeen
                             ? "seen"
@@ -159,29 +158,31 @@ function Messages({
                   </div>
                 </div>
               ) : (
-                <div className="flex max-w-[70%] items-start gap-3">
+                <div className="flex max-w-[72%] items-start gap-3">
                   {conversationData?.Profile_img ? (
                     <img
                       src={conversationData.Profile_img}
                       alt={conversationData?.chatName || "Avatar"}
-                      className="h-10 w-10 shrink-0 rounded-full object-cover text-xl font-bold text-zinc-500"
+                      className="h-8 w-8 shrink-0 border border-border object-cover grayscale"
                     />
                   ) : (
-                    <div className="mt-1 hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-xs font-black uppercase text-black ring-1 ring-white/10 sm:flex">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-border bg-secondary font-mono text-[10px] font-semibold uppercase">
                       {conversationData?.chatName?.charAt(0) || "U"}
                     </div>
                   )}
 
-                  <div>
+                  <div className="min-w-0">
                     {conversationData?.isGroup && (
-                      <p className="mb-1 text-[10px] font-bold uppercase text-white">
+                      <p className="mb-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                         {item?.sender?.name || "Member"}
                       </p>
                     )}
 
-                    <div className="rounded-md bg-[#e7e5d8] px-4 py-3 text-black shadow-md shadow-black/20">
+                    <div className="border border-border bg-card px-4 py-3 text-card-foreground">
                       {item.isDeleted ? (
-                        <p className="italic text-zinc-600">Message Deleted</p>
+                        <p className="text-xs italic text-muted-foreground">
+                          Message Deleted
+                        </p>
                       ) : (
                         <div>
                           {hasMedia && (
@@ -191,7 +192,7 @@ function Messages({
                                   src={item.media[0].url}
                                   alt="media"
                                   onClick={() => handleImageModal(item.media)}
-                                  className="h-32 w-32 cursor-pointer rounded-md object-cover hover:opacity-90"
+                                  className="h-32 w-32 cursor-pointer border border-border object-cover grayscale hover:grayscale-0"
                                 />
                               ) : (
                                 <div
@@ -200,11 +201,11 @@ function Messages({
                                 >
                                   <img
                                     src={item.media[0].url}
-                                    className="h-20 w-20 rounded-md object-cover"
+                                    className="h-20 w-20 border border-border object-cover grayscale"
                                     alt="media preview"
                                   />
-                                  <div className="flex h-20 w-20 items-center justify-center rounded-md bg-zinc-300 text-xs font-bold text-black">
-                                    +{item.media.length - 1} photos
+                                  <div className="flex h-20 w-20 items-center justify-center border border-border bg-secondary font-mono text-[10px] font-medium uppercase tracking-[0.1em]">
+                                    +{item.media.length - 1}
                                   </div>
                                 </div>
                               )}
@@ -212,12 +213,12 @@ function Messages({
                           )}
 
                           {item.message && (
-                            <p className="break-words text-[12px] font-semibold leading-relaxed text-black">
+                            <p className="break-words text-xs leading-relaxed">
                               {item.message}
                             </p>
                           )}
 
-                          <p className="mt-2 text-left text-[9px] font-semibold text-zinc-600">
+                          <p className="mt-2 text-left font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">
                             {item.createdAt
                               ? new Date(item.createdAt).toLocaleTimeString([], {
                                   hour: "2-digit",

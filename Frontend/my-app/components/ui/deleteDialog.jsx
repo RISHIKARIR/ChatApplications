@@ -34,24 +34,23 @@ export function AlertDialogDestructive({
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent
-        size="sm"
-        className="border border-white/10 bg-[#1f1f1f] text-white"
-      >
+      <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogMedia className="bg-destructive/20 text-destructive">
+          <AlertDialogMedia className="border border-border bg-secondary text-foreground">
             {icon}
           </AlertDialogMedia>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-white/50">
-            {message}
-          </AlertDialogDescription>
+          <AlertDialogTitle className="font-mono text-[11px] uppercase tracking-[0.14em]">
+            {title}
+          </AlertDialogTitle>
+          <AlertDialogDescription>{message}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="bg-white/5 text-white hover:bg-white/10">
-            Cancel
-          </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={handlesubmit}>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            className="border border-foreground bg-foreground text-background hover:bg-foreground/90"
+            onClick={handlesubmit}
+          >
             {confirmMessage || "Confirm"}
           </AlertDialogAction>
         </AlertDialogFooter>

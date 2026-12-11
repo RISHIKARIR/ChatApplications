@@ -35,9 +35,9 @@ function Logout() {
       <button
         onClick={logoutbtn}
         type="button"
-        className="flex items-center gap-2 rounded-lg bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/20"
+        className="flex items-center gap-2 border border-border bg-transparent px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
       >
-        <span className="h-2 w-2 rounded-full bg-red-400" />
+        <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
         Logout
       </button>
     </div>

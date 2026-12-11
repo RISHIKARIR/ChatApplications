@@ -32,14 +32,14 @@ function ImageShowModal({
   return (
     <div
       onClick={handleClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
     >
       <button
         type="button"
         onClick={handleClose}
-        className="absolute right-6 top-6 z-50 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+        className="absolute right-6 top-6 z-50 flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
       >
-        <X size={22} />
+        <X size={18} />
       </button>
 
       {imageDetails.length > 1 && (
@@ -47,16 +47,16 @@ function ImageShowModal({
           <button
             type="button"
             onClick={handlePrev}
-            className="absolute left-6 z-50 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
+            className="absolute left-4 z-50 flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground sm:left-6"
           >
-            <ChevronLeft size={24} />
+            <ChevronLeft size={18} />
           </button>
           <button
             type="button"
             onClick={handleNext}
-            className="absolute right-6 z-50 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
+            className="absolute right-4 z-50 flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground sm:right-6"
           >
-            <ChevronRight size={24} />
+            <ChevronRight size={18} />
           </button>
         </>
       )}
@@ -69,13 +69,13 @@ function ImageShowModal({
           <img
             src={currentImage.url}
             alt="Expanded view"
-            className="max-h-[80vh] max-w-full rounded-lg object-contain shadow-2xl"
+            className="max-h-[80vh] max-w-full border border-border object-contain grayscale"
           />
         )}
 
         {imageDetails.length > 1 && (
-          <p className="mt-3 text-sm font-medium text-white/70">
-            {currentIndex + 1} of {imageDetails.length}
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            {currentIndex + 1} / {imageDetails.length}
           </p>
         )}
       </div>

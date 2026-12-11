@@ -1,5 +1,13 @@
 import React, { useContext, useMemo, useState, useEffect } from "react";
-import { X, Pencil, Camera, Trash2, Check, DoorOpen, SquareArrowRightExit } from "lucide-react";
+import {
+  X,
+  Pencil,
+  Camera,
+  Trash2,
+  Check,
+  DoorOpen,
+  SquareArrowRightExit,
+} from "lucide-react";
 import { useImageUpload } from "../../hooks/usePreviewImage";
 import { Apifetch } from "../../lib/apifetch";
 import { userAuthContext } from "../context/authContext";
@@ -143,19 +151,19 @@ function GroupDrawer({ open, setOpen, data }) {
   return (
     <div
       onClick={() => setOpen(false)}
-      className={`fixed inset-0 z-50 bg-black/50 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
         open ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`fixed right-0 top-0 z-50 flex h-screen w-full max-w-sm flex-col border-l border-white/10 bg-[#111815] shadow-2xl transition-transform duration-300 ease-in-out ${
+        className={`fixed right-0 top-0 z-50 flex h-screen w-full max-w-sm flex-col border-l border-border bg-background shadow-2xl shadow-black/50 transition-transform duration-300 ease-in-out ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* header */}
-        <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-4">
-          <span className="text-[13px] font-medium uppercase tracking-wide text-white/40">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Group info
           </span>
 
@@ -166,16 +174,16 @@ function GroupDrawer({ open, setOpen, data }) {
                   <button
                     type="button"
                     onClick={enterEdit}
-                    className="flex items-center gap-1.5 text-[13px] text-white/50 transition-colors hover:text-white"
+                    className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <Pencil size={13} />
+                    <Pencil size={12} />
                     Edit
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={cancelEdit}
-                    className="text-[13px] text-white/40 transition-colors hover:text-white/70"
+                    className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     Cancel
                   </button>
@@ -186,23 +194,24 @@ function GroupDrawer({ open, setOpen, data }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="cursor-pointer text-white/40 transition-colors hover:text-white"
+              className="flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
-              <X size={18} />
+              <X size={14} />
             </button>
           </div>
         </div>
 
-        {/* scrollable content */}
-        <div className="flex-1 overflow-y-auto px-5 py-6">
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto px-5 py-5">
           <div className="mb-4 flex items-center justify-between">
             <button
               type="button"
               title="Leave Group"
               onClick={() => setOpenLeave(true)}
-              className="text-red-400 hover:text-red-300"
+              className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
             >
-              <SquareArrowRightExit size={20} />
+              <SquareArrowRightExit size={14} />
+              Leave group
             </button>
           </div>
 
@@ -218,23 +227,24 @@ function GroupDrawer({ open, setOpen, data }) {
             confirmMessage={"Leave"}
           />
 
-          {/* avatar */}
-          <div className="flex flex-col items-center">
+          {/* Avatar */}
+          <div className="flex flex-col items-center border-b border-border pb-5">
             <div className="relative">
               <div
-                className={`h-20 w-20 shrink-0 overflow-hidden rounded-full ring-1 ${
-                  editing ? "ring-white/20" : "ring-white/[0.06]"
+                className={`h-20 w-20 shrink-0 overflow-hidden border p-0.5 ${
+                  editing ? "border-foreground" : "border-border"
                 }`}
               >
                 {preview || data?.group_table?.Group_image ? (
                   <img
                     src={preview ? preview : data?.group_table?.Group_image}
                     alt="group"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover grayscale"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#2b2934] text-2xl font-semibold text-white/70">
-                    {data?.group_table?.Group_name?.charAt(0)?.toUpperCase() || "G"}
+                  <div className="flex h-full w-full items-center justify-center bg-secondary font-mono text-2xl font-semibold">
+                    {data?.group_table?.Group_name?.charAt(0)?.toUpperCase() ||
+                      "G"}
                   </div>
                 )}
               </div>
@@ -245,9 +255,9 @@ function GroupDrawer({ open, setOpen, data }) {
                   onClick={() => {
                     uploadRef.current?.click();
                   }}
-                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-white text-black shadow-md hover:bg-white/90"
+                  className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center border border-background bg-foreground text-background"
                 >
-                  <Camera size={13} />
+                  <Camera size={12} />
                 </button>
               )}
             </div>
@@ -264,7 +274,7 @@ function GroupDrawer({ open, setOpen, data }) {
               <button
                 type="button"
                 onClick={removeImage}
-                className="mt-2 flex items-center gap-1 text-[12px] text-white/35 transition-colors hover:text-red-400/80"
+                className="mt-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Trash2 size={11} />
                 Remove photo
@@ -272,29 +282,29 @@ function GroupDrawer({ open, setOpen, data }) {
             )}
           </div>
 
-          {/* name */}
-          <div className="mt-6">
-            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-white/30">
+          {/* Name */}
+          <div className="mt-5">
+            <p className="mb-2 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Name
             </p>
             {editing ? (
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full border-b border-white/15 bg-transparent pb-1.5 text-[15px] text-white outline-none focus:border-white/40"
+                className="w-full border-b border-border bg-transparent pb-2 text-sm text-foreground outline-none transition-colors focus:border-foreground"
                 placeholder="Group name"
                 autoFocus
               />
             ) : (
-              <p className="text-[15px] text-white">
+              <p className="text-sm">
                 {name || data?.group_table?.Group_name}
               </p>
             )}
           </div>
 
-          {/* description */}
+          {/* Description */}
           <div className="mt-5">
-            <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-white/30">
+            <p className="mb-2 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Description
             </p>
             {editing ? (
@@ -302,22 +312,24 @@ function GroupDrawer({ open, setOpen, data }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="w-full resize-none border-b border-white/15 bg-transparent pb-1.5 text-[14px] leading-relaxed text-white/80 outline-none focus:border-white/40"
+                className="w-full resize-none border-b border-border bg-transparent pb-2 text-sm leading-6 text-foreground outline-none transition-colors focus:border-foreground"
                 placeholder="Add a description"
               />
             ) : (
-              <p className="text-[14px] leading-relaxed text-white/60">
-                {description || data?.group_table?.Group_Description || "No description"}
+              <p className="text-sm leading-6 text-muted-foreground">
+                {description ||
+                  data?.group_table?.Group_Description ||
+                  "No description"}
               </p>
             )}
           </div>
 
-          {/* members */}
-          <div className="mt-7">
-            <p className="mb-2.5 text-[11px] font-medium uppercase tracking-wide text-white/30">
+          {/* Members */}
+          <div className="mt-6">
+            <p className="mb-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Members · {data?.user_members?.length || 0}
             </p>
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col divide-y divide-border border-y border-border">
               {data?.user_members?.map((member, index) => {
                 const memberRole =
                   member.conversation_members?.role ||
@@ -327,34 +339,35 @@ function GroupDrawer({ open, setOpen, data }) {
                 return (
                   <div
                     key={member.id ?? index}
-                    className="flex items-center gap-3 rounded-lg px-2 py-2 text-white/85 transition-colors hover:bg-white/5"
+                    className="flex items-center gap-3 py-2.5"
                   >
                     {member.Profile_img ? (
                       <img
                         src={member.Profile_img}
                         alt={member.name}
-                        className="h-8 w-8 rounded-full object-cover"
+                        className="h-8 w-8 border border-border object-cover grayscale"
                       />
                     ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[13px] font-medium text-white/70">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-border bg-secondary font-mono text-[11px] font-medium">
                         {member.name?.charAt(0)?.toUpperCase() || "U"}
                       </div>
                     )}
-                    <span className="flex-1 truncate">{member.name}</span>
+                    <span className="flex-1 truncate text-xs">{member.name}</span>
 
-                    <span className="text-xs text-gray-500">
+                    <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">
                       {memberRole}
                     </span>
 
-                    {role === "ADMIN" && Number(member.id) !== Number(user?.id) && (
-                      <button
-                        type="button"
-                        onClick={() => removeUserFromGroup(member, data)}
-                        className="text-[10px] font-semibold text-red-500 hover:underline"
-                      >
-                        REMOVE
-                      </button>
-                    )}
+                    {role === "ADMIN" &&
+                      Number(member.id) !== Number(user?.id) && (
+                        <button
+                          type="button"
+                          onClick={() => removeUserFromGroup(member, data)}
+                          className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
 
                     {role === "ADMIN" &&
                       Number(member.id) !== Number(user?.id) &&
@@ -362,9 +375,9 @@ function GroupDrawer({ open, setOpen, data }) {
                         <button
                           type="button"
                           onClick={() => makeUserAdmin(member, data)}
-                          className="text-[10px] font-semibold text-white hover:underline"
+                          className="font-mono text-[9px] uppercase tracking-[0.12em] text-foreground underline-offset-4 hover:underline"
                         >
-                          MAKE ADMIN
+                          Make admin
                         </button>
                       )}
                   </div>
@@ -374,23 +387,23 @@ function GroupDrawer({ open, setOpen, data }) {
           </div>
         </div>
 
-        {/* save bar — only in edit mode */}
+        {/* Save bar — only in edit mode */}
         {editing && (
-          <div className="border-t border-white/[0.06] px-5 py-4">
+          <div className="border-t border-border px-5 py-4">
             <button
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white py-2.5 text-[14px] font-medium text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="flex h-10 w-full items-center justify-center gap-2 bg-foreground font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-background transition-colors hover:bg-foreground/90 disabled:opacity-40"
             >
               {saving ? (
                 <>
-                  <Spinner className="size-4" />
+                  <Spinner className="size-3.5" />
                   Saving...
                 </>
               ) : (
                 <>
-                  <Check size={15} />
+                  <Check size={14} />
                   Save changes
                 </>
               )}

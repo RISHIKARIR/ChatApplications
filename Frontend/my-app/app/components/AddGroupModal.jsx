@@ -15,6 +15,9 @@ import { toast } from "sonner";
 import { Apifetch } from "../../lib/apifetch";
 import { Spinner } from "@/components/ui/spinner";
 
+const inputClass =
+  "h-11 w-full border border-border bg-transparent px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-foreground";
+
 function NewGroupChatModal({
   setGroupModal,
   groupModal,
@@ -59,9 +62,7 @@ function NewGroupChatModal({
       setSearchMembers(allMembers);
     } else {
       const q = searchQuery.toLowerCase().trim();
-      setSearchMembers(
-        allMembers.filter((m) => m?.name?.toLowerCase().includes(q))
-      );
+      setSearchMembers(allMembers.filter((m) => m?.name?.toLowerCase().includes(q)));
     }
   }, [allMembers, searchQuery]);
 
@@ -146,35 +147,42 @@ function NewGroupChatModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
       onClick={() => {
         setGroupModal(false);
       }}
     >
       <div
-        className="flex h-[760px] max-h-[90vh] w-full max-w-[520px] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#101821] text-white shadow-2xl"
+        className="flex h-[760px] max-h-[90vh] w-full max-w-[540px] flex-col overflow-hidden border border-border bg-background text-foreground"
         onClick={(e) => {
           e.stopPropagation();
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-          <h2 className="text-lg font-bold">New Group Chat</h2>
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <div>
+            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+              New group
+            </p>
+            <h2 className="mt-1 text-base font-medium tracking-tight">
+              Create a group chat
+            </h2>
+          </div>
 
           <button
             onClick={() => {
               setGroupModal(false);
             }}
             type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/60 hover:bg-white/15 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
           >
-            <X size={17} />
+            <X size={15} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-          {/* Group Info */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+          {/* Group info */}
           <div className="flex gap-4">
             {preview != null ? (
               <img
@@ -183,7 +191,7 @@ function NewGroupChatModal({
                 onClick={() => {
                   uploadRef.current?.click();
                 }}
-                className="h-18.5 w-18.5 cursor-pointer rounded-3xl object-cover"
+                className="h-20 w-20 shrink-0 cursor-pointer border border-border object-cover grayscale"
               />
             ) : (
               <div className="relative shrink-0">
@@ -191,9 +199,9 @@ function NewGroupChatModal({
                   onClick={() => {
                     uploadRef.current?.click();
                   }}
-                  className="flex h-18.5 w-18.5 cursor-pointer items-center justify-center rounded-3xl bg-blue-500/15 text-blue-400 hover:bg-blue-500/20"
+                  className="flex h-20 w-20 cursor-pointer items-center justify-center border border-dashed border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                 >
-                  <Camera size={26} />
+                  <Camera size={20} />
                 </div>
                 <input
                   type="file"
@@ -206,21 +214,17 @@ function NewGroupChatModal({
                 <button
                   type="button"
                   onClick={() => uploadRef.current?.click()}
-                  className="absolute -right-1 bottom-5 top-14 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white"
+                  className="absolute -bottom-2 -right-2 flex h-6 w-6 items-center justify-center border border-background bg-foreground text-background"
                 >
-                  <Plus size={15} />
+                  <Plus size={13} />
                 </button>
-
-                <p className="mt-2 text-center text-[11px] text-white/40">
-                  Add photo
-                </p>
               </div>
             )}
 
             <div className="min-w-0 flex-1 space-y-3">
               <div>
-                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-white/40">
-                  Group Name
+                <label className="mb-1.5 block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                  Group name
                 </label>
 
                 <input
@@ -229,12 +233,12 @@ function NewGroupChatModal({
                   value={groupDetails.title}
                   name="Title"
                   placeholder="What is the name of the group?"
-                  className="h-11 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-blue-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-white/40">
+                <label className="mb-1.5 block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   Description
                 </label>
 
@@ -243,58 +247,56 @@ function NewGroupChatModal({
                   onChange={handleInput}
                   value={groupDetails.description}
                   name="Description"
-                  placeholder="What's this group about?"
-                  className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/30 focus:border-blue-500"
+                  placeholder="What is this group about?"
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
 
-          {/* Members Added */}
+          {/* Members added */}
           <div className="mt-6">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-white/40">
-                Members Added
+              <p className="font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                Members added
               </p>
 
-              <span className="text-xs font-medium text-blue-400">
-                {selectedMembers.length} Added
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-foreground">
+                {selectedMembers.length} added
               </span>
             </div>
 
             <div
               className={
                 selectedMembers.length === 0
-                  ? "flex h-24 items-center justify-center rounded-xl border border-white/5 bg-white/[0.02] text-xs text-zinc-500"
-                  : "h-32 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.03]"
+                  ? "flex h-20 items-center justify-center border border-dashed border-border font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+                  : "h-32 overflow-y-auto border border-border"
               }
             >
               {selectedMembers.length === 0 ? (
                 <div>No members added yet</div>
               ) : (
-                <div className="flex flex-col">
+                <div className="flex flex-col divide-y divide-border">
                   {selectedMembers.map((member) => {
                     return (
                       <div
                         key={member.id}
-                        className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 last:border-b-0"
+                        className="flex items-center justify-between px-3 py-2.5"
                       >
                         <div className="flex items-center gap-3">
                           {member.Profile_img ? (
                             <img
                               src={member.Profile_img}
                               alt={member.name}
-                              className="h-8 w-8 rounded-full object-cover"
+                              className="h-7 w-7 border border-border object-cover grayscale"
                             />
                           ) : (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-semibold text-black">
+                            <div className="flex h-7 w-7 items-center justify-center border border-border bg-secondary font-mono text-[10px] font-semibold">
                               {member.name?.charAt(0) || "U"}
                             </div>
                           )}
 
-                          <p className="text-sm font-medium text-white">
-                            {member.name}
-                          </p>
+                          <p className="text-xs font-medium">{member.name}</p>
                         </div>
 
                         <button
@@ -302,9 +304,9 @@ function NewGroupChatModal({
                           onClick={() => {
                             AddOrRemoveMembers(member);
                           }}
-                          className="text-white/60 hover:text-red-400"
+                          className="text-muted-foreground transition-colors hover:text-foreground"
                         >
-                          <CircleX className="h-5 w-5 shrink-0" />
+                          <CircleX className="h-4 w-4 shrink-0" />
                         </button>
                       </div>
                     );
@@ -317,28 +319,28 @@ function NewGroupChatModal({
           {/* Search */}
           <div className="relative mt-5">
             <Search
-              size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35"
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
 
             <input
               type="text"
-              placeholder="Search contacts..."
+              placeholder="Search contacts"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-11 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-11 pr-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-blue-500"
+              className={`${inputClass} pl-9`}
             />
           </div>
 
           {/* Suggested */}
-          <div className="mt-5 max-h-40 overflow-y-auto">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-white/40">
+          <div className="mt-5 max-h-48 overflow-y-auto">
+            <p className="mb-2 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Suggested
             </p>
 
-            <div className="flex flex-col rounded-xl border border-white/10 bg-white/[0.03]">
+            <div className="flex flex-col divide-y divide-border border border-border">
               {searchMembers.length === 0 ? (
-                <div className="py-4 text-center text-xs text-zinc-500">
+                <div className="py-5 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                   No contacts found
                 </div>
               ) : (
@@ -352,30 +354,28 @@ function NewGroupChatModal({
                       onClick={() => {
                         AddOrRemoveMembers(member);
                       }}
-                      className="flex cursor-pointer items-center justify-between border-b border-white/10 px-4 py-2.5 transition hover:bg-white/5 last:border-b-0"
+                      className="flex cursor-pointer items-center justify-between px-3 py-2.5 transition-colors hover:bg-accent/50"
                     >
                       <div className="flex items-center gap-3">
                         {member.Profile_img ? (
                           <img
                             src={member.Profile_img}
                             alt={member.name}
-                            className="h-8 w-8 rounded-full object-cover"
+                            className="h-7 w-7 border border-border object-cover grayscale"
                           />
                         ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-semibold text-black">
+                          <div className="flex h-7 w-7 items-center justify-center border border-border bg-secondary font-mono text-[10px] font-semibold">
                             {member.name?.charAt(0) || "U"}
                           </div>
                         )}
 
-                        <p className="text-sm font-medium text-white">
-                          {member.name}
-                        </p>
+                        <p className="text-xs font-medium">{member.name}</p>
                       </div>
 
                       {isSelected ? (
-                        <CircleCheck className="h-5 w-5 shrink-0 text-green-400" />
+                        <CircleCheck className="h-4 w-4 shrink-0 text-foreground" />
                       ) : (
-                        <CirclePlus className="h-5 w-5 shrink-0 text-white/60" />
+                        <CirclePlus className="h-4 w-4 shrink-0 text-muted-foreground" />
                       )}
                     </div>
                   );
@@ -386,18 +386,18 @@ function NewGroupChatModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-white/10 px-6 py-4">
-          <p className="text-[11px] text-white/35">
+        <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4">
+          <p className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground sm:block">
             You can add more people later
           </p>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => {
                 setGroupModal(false);
               }}
               type="button"
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+              className="h-10 border border-border px-4 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
               Cancel
             </button>
@@ -406,15 +406,15 @@ function NewGroupChatModal({
               type="button"
               disabled={selectedMembers.length <= 0 || creating}
               onClick={createGroup}
-              className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-600/40"
+              className="flex h-10 items-center gap-2 bg-foreground px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {creating ? (
                 <>
-                  <Spinner className="size-4" /> Creating...
+                  <Spinner className="size-3.5" /> Creating...
                 </>
               ) : (
                 <>
-                  <Users size={15} /> Create Group
+                  <Users size={14} /> Create group
                 </>
               )}
             </button>

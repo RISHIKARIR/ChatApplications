@@ -5,6 +5,7 @@ import { ModalContext } from "../context/modalContext";
 import { toast } from "sonner";
 import { Apifetch } from "@/lib/apifetch";
 import { Spinner } from "@/components/ui/spinner";
+import { X } from "lucide-react";
 
 function NewConvoModal() {
   const { isOpen, CloseModal } = useContext(ModalContext);
@@ -53,57 +54,62 @@ function NewConvoModal() {
   return (
     <div
       onClick={handleClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[460px] overflow-hidden rounded-[28px] border border-[#253244] bg-[#0f1720] shadow-2xl shadow-black/50"
+        className="w-full max-w-[440px] overflow-hidden border border-border bg-background text-foreground shadow-2xl shadow-black/50"
       >
-        <div className="border-b border-[#223041] px-7 py-6">
+        <div className="border-b border-border px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="mb-3 inline-flex rounded-full bg-[#22c55e]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#22c55e]">
-                New Chat
-              </div>
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+                New direct message
+              </p>
 
-              <h2 className="text-2xl font-bold tracking-tight text-white">
-                Start New Conversation
+              <h2 className="mt-2 text-lg font-medium tracking-tight">
+                Start a conversation
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-gray-400">
-                Enter the user's email address to add them to your chat list.
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+                Enter the user&apos;s email address to add them to your chat
+                list.
               </p>
             </div>
 
             <button
               type="button"
               onClick={handleClose}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#2d3b4f] bg-[#111c28] text-gray-400 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 active:scale-95"
+              className="flex h-8 w-8 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
-              ✕
+              <X size={14} />
             </button>
           </div>
         </div>
 
-        <form className="px-7 py-6" onSubmit={addNewUser}>
-          <label className="mb-2 block text-sm font-medium text-gray-300">
-            User Email
+        <form className="px-6 py-5" onSubmit={addNewUser}>
+          <label
+            htmlFor="new-conversation-email"
+            className="mb-2 block font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground"
+          >
+            User email
           </label>
 
           <input
+            id="new-conversation-email"
             type="email"
             placeholder="example@email.com"
-            className="w-full rounded-2xl border border-[#2d3b4f] bg-[#111c28] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-[#22c55e] focus:ring-4 focus:ring-[#22c55e]/10"
+            className="h-11 w-full border border-border bg-transparent px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/50 focus:border-foreground"
             onChange={(e) => setEmail(e.target.value)}
             value={email}
             autoFocus
           />
 
-          <div className="mt-7 flex items-center justify-end gap-3">
+          <div className="mt-6 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={handleClose}
-              className="rounded-2xl border border-[#2d3b4f] bg-[#111c28] px-5 py-3 text-sm font-semibold text-gray-300 transition hover:bg-[#1b2838] active:scale-[0.98]"
+              className="h-10 border border-border px-4 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
               Cancel
             </button>
@@ -111,14 +117,14 @@ function NewConvoModal() {
             <button
               type="submit"
               disabled={submitting || email.trim() === ""}
-              className="flex items-center gap-2 rounded-2xl bg-[#22c55e] px-5 py-3 text-sm font-bold text-[#07130c] shadow-lg shadow-[#22c55e]/20 transition hover:bg-[#4ade80] active:scale-[0.98] disabled:opacity-50"
+              className="flex h-10 items-center gap-2 bg-foreground px-4 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-background transition-colors hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting ? (
                 <>
-                  <Spinner className="size-4" /> Adding...
+                  <Spinner className="size-3.5" /> Adding...
                 </>
               ) : (
-                "Add User"
+                "Add user"
               )}
             </button>
           </div>

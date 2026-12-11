@@ -34,11 +34,11 @@ const ChatSectionPage = () => {
   }, []);
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-[#020202] text-white">
-      <div className="flex h-full w-full overflow-hidden bg-[#050505]">
+    <div className="h-screen w-full overflow-hidden bg-background text-foreground">
+      <div className="flex h-full w-full overflow-hidden">
         <aside
           style={{ width }}
-          className="h-full min-w-[260px] overflow-hidden border-r border-white/10 bg-[#050505]"
+          className="h-full min-w-[260px] overflow-hidden border-r border-border bg-background"
         >
           <Conversations
             setSelectedConversation={setSelectedConversation}
@@ -49,14 +49,15 @@ const ChatSectionPage = () => {
         <div
           role="separator"
           tabIndex={0}
-          className="w-1 cursor-col-resize bg-white/10 transition-colors hover:bg-white/30"
+          aria-orientation="vertical"
+          className="w-px cursor-col-resize bg-border transition-colors hover:bg-foreground/40"
           onMouseDown={() => {
             isDraggable.current = true;
             document.body.style.userSelect = "none";
           }}
         />
 
-        <main className="h-full min-w-0 flex-1 overflow-hidden bg-[#050505]">
+        <main className="h-full min-w-0 flex-1 overflow-hidden bg-background">
           <ChatArea
             selectedConversation={selectedConversation}
             conversationUserData={conversationUserData}

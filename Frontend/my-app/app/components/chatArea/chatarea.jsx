@@ -6,6 +6,7 @@ import React, {
   useMemo,
 } from "react";
 import { toast } from "sonner";
+import { MessageSquare } from "lucide-react";
 import { userAuthContext } from "../../context/authContext";
 import { SocketContext } from "../../context/socketContext";
 
@@ -349,8 +350,8 @@ function ChatArea({ selectedConversation, conversationUserData }) {
   };
 
   return (
-    <div className="flex h-full bg-[#1c231b] text-white">
-      <div className="flex h-full min-w-0 flex-1 flex-col bg-[radial-gradient(circle_at_center,#30362f_0%,#242b23_45%,#151c15_100%)]">
+    <div className="flex h-full bg-background text-foreground">
+      <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
         <Header
           selectedConversation={selectedConversation}
           conversationData={conversationData}
@@ -362,20 +363,20 @@ function ChatArea({ selectedConversation, conversationUserData }) {
         <div
           ref={chatMessageRef}
           onScroll={handlePagination}
-          className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(circle_at_center,#30362f_0%,#252b23_48%,#151c15_100%)] px-8 py-6"
+          className="min-h-0 flex-1 overflow-y-auto bg-background px-4 py-6 sm:px-8"
         >
           {!selectedConversation && (
             <div className="flex h-full items-center justify-center">
               <div className="max-w-sm text-center">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-white/10 bg-[#1d241b] text-3xl shadow-xl shadow-black/40">
-                  💬
+                <div className="mx-auto flex h-16 w-16 items-center justify-center border border-border bg-card text-muted-foreground">
+                  <MessageSquare size={22} strokeWidth={1.5} />
                 </div>
 
-                <h2 className="mt-5 text-xl font-bold text-white">
+                <h2 className="mt-5 text-lg font-medium tracking-tight">
                   Select a conversation
                 </h2>
 
-                <p className="mt-2 text-sm leading-6 text-zinc-400">
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   Choose any conversation from the sidebar to view messages
                   here.
                 </p>
@@ -395,7 +396,7 @@ function ChatArea({ selectedConversation, conversationUserData }) {
         </div>
 
         {selectedConversation && (
-          <div className="bg-[#151c15] px-6 py-4">
+          <div className="border-t border-border bg-background px-4 py-3 sm:px-6 sm:py-4">
             <ChatInput
               conversationData={conversationData}
               selectedConversation={selectedConversation}

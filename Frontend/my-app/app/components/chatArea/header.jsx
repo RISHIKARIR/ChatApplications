@@ -23,15 +23,15 @@ function Header({
   );
 
   return (
-    <div className="flex h-16 items-center justify-between border-b border-black/20 bg-[#182017]/95 px-6">
-      <div className="flex items-center gap-3">
-        <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#d8d0b8] text-sm font-black uppercase text-black ring-1 ring-white/10">
+    <div className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border border-border bg-secondary font-mono text-[11px] font-semibold uppercase">
           {selectedConversation ? (
             conversationData?.Profile_img ? (
               <img
                 src={conversationData.Profile_img}
                 alt={conversationData?.chatName || "Avatar"}
-                className="h-10 w-10 rounded-full object-cover text-xl font-bold text-zinc-500"
+                className="h-9 w-9 object-cover grayscale"
               />
             ) : (
               conversationData?.chatName?.charAt(0) || "C"
@@ -41,18 +41,18 @@ function Header({
           )}
 
           {selectedConversation && isReceiverOnline && (
-            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#182017] bg-[#22c55e]" />
+            <span className="absolute bottom-0 right-0 h-2 w-2 border border-background bg-foreground" />
           )}
         </div>
 
-        <div>
-          <h3 className="text-sm font-bold leading-none text-white">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-medium leading-none">
             {selectedConversation
               ? conversationData?.chatName || "Conversation"
-              : "No Conversation Selected"}
+              : "No conversation selected"}
           </h3>
 
-          <p className="mt-1 text-[10px] font-medium text-zinc-400">
+          <p className="mt-1.5 truncate font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
             {selectedConversation
               ? conversationData?.isGroup
                 ? (typingMembers?.length || 0) > 1
@@ -61,7 +61,7 @@ function Header({
                   ? `${typingMembers[0]} is typing`
                   : `${conversationData?.users?.length || 0} members`
                 : isTyping
-                ? "typing..."
+                ? "Typing..."
                 : isReceiverOnline
                 ? "Active now"
                 : "Offline"
@@ -77,9 +77,9 @@ function Header({
             onClick={() => {
               setOpenDrawer(true);
             }}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 transition hover:bg-white/10 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
           >
-            <EllipsisVertical size={17} />
+            <EllipsisVertical size={15} />
           </button>
 
           <GroupDrawer

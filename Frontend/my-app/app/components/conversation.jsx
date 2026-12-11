@@ -4,7 +4,7 @@ import React, { useEffect, useState, useContext, useMemo } from "react";
 import { ModalContext } from "../context/modalContext";
 import { userAuthContext } from "../context/authContext";
 import { Apifetch } from "../../lib/apifetch";
-import { Users } from "lucide-react";
+import { Users, Plus, Search } from "lucide-react";
 import AddGroupModal from "./AddGroupModal";
 import { NavUser } from "../../components/ui/navbar";
 import { SocketContext } from "../context/socketContext";
@@ -77,7 +77,7 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
       const otherUser = item.isGroup
         ? null
         : item.user_members?.find(
-            (member) => Number(member.id) !== Number(user?.id)
+            (member) => Number(member.id) !== Number(user?.id),
           );
 
       const unreadCount = item.isGroup
@@ -103,8 +103,8 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
 
   if (loading) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#1d241b]">
-        <Spinner className="size-10 text-white" />
+      <div className="flex h-full w-full items-center justify-center bg-background">
+        <Spinner className="size-6 text-muted-foreground" />
       </div>
     );
   }
@@ -126,45 +126,44 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
         />
       )}
 
-      <div className="flex h-full bg-[#1f261d] text-white">
-        {/* Mini Icon Rail */}
-        <div className="hidden h-full w-14.5 shrink-0 flex-col items-center bg-[#121811] py-4 lg:flex">
-          <div className="mb-8 flex h-9 w-9 items-center justify-center rounded-md bg-white text-sm font-black text-black">
-            C
+      <div className="flex h-full bg-background text-foreground">
+        {/* Mini icon rail */}
+        <div className="hidden h-full w-14 shrink-0 flex-col items-center border-r border-border bg-card py-4 lg:flex">
+          <div className="flex h-8 w-8 items-center justify-center bg-foreground font-mono text-xs font-bold text-background">
+            P
           </div>
 
-          <div className="mb-3 flex flex-col items-center gap-3">
-            <p className="text-[8px] font-bold uppercase text-white">
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <div className="h-px w-4 bg-border" />
+            <p className="rotate-180 font-mono text-[8px] font-medium uppercase tracking-[0.25em] text-muted-foreground [writing-mode:vertical-rl]">
               Messages
             </p>
           </div>
         </div>
 
-        {/* Conversation List */}
-        <div className="flex h-full min-w-0 flex-1 flex-col bg-[#1d241b]">
-          <div className="px-4 pt-4">
+        {/* Conversation list */}
+        <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
+          <div className="border-b border-border px-4 pb-4 pt-4">
             <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-end gap-2">
-                <h2 className="text-[15px] font-bold tracking-tight text-white">
-                  Message
-                </h2>
-              </div>
+              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em]">
+                Messages
+              </h2>
 
               <div className="flex items-center gap-1">
                 <button
                   onClick={OpenModal}
                   type="button"
                   title="New direct conversation"
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-base font-bold text-zinc-300 transition hover:cursor-pointer hover:bg-white/10 hover:text-white"
+                  className="flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                 >
-                  +
+                  <Plus size={14} />
                 </button>
 
                 <button
                   onClick={() => setGroupModal(true)}
                   type="button"
                   title="Create group"
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-white transition hover:cursor-pointer hover:bg-white/10"
+                  className="flex h-7 w-7 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
                 >
                   <Users size={14} />
                 </button>
@@ -172,26 +171,26 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
             </div>
 
             <div className="relative">
+              <Search
+                size={13}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
               <input
-                placeholder="Search Chat..."
+                placeholder="Search chats"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 w-full rounded-md border-none bg-white px-3 pr-8 text-[10px] font-semibold text-black outline-none placeholder:text-zinc-500"
+                className="h-9 w-full border border-border bg-transparent pl-9 pr-3 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground"
               />
-
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-black">
-                ⌕
-              </span>
             </div>
 
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-3 flex items-center gap-1">
               <button
                 onClick={filterBy}
                 name="All"
-                className={`${
+                className={`px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.16em] transition-colors ${
                   filter === "All"
-                    ? "rounded-md bg-white px-3 py-1.5 text-[9px] font-black uppercase text-black"
-                    : "text-[9px] font-black uppercase text-zinc-400 hover:text-white"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 All
@@ -199,10 +198,10 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
               <button
                 onClick={filterBy}
                 name="Unread"
-                className={`${
+                className={`px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.16em] transition-colors ${
                   filter === "Unread"
-                    ? "rounded-md bg-white px-3 py-1.5 text-[9px] font-black uppercase text-black"
-                    : "text-[9px] font-black uppercase text-zinc-400 hover:text-white"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Unread
@@ -210,10 +209,10 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
               <button
                 onClick={filterBy}
                 name="Groups"
-                className={`${
+                className={`px-2.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.16em] transition-colors ${
                   filter === "Groups"
-                    ? "rounded-md bg-white px-3 py-1.5 text-[9px] font-black uppercase text-black"
-                    : "text-[9px] font-black uppercase text-zinc-400 hover:text-white"
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Groups
@@ -221,16 +220,14 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
-            <div className="mb-3">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-zinc-300">
-                {filter === "All" ? "All Messages" : `${filter} Messages`}
-              </p>
-            </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-4">
+            <p className="mb-3 px-2 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              {filter === "All" ? "All messages" : `${filter} messages`}
+            </p>
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {displayedConversations.length === 0 ? (
-                <div className="py-8 text-center text-xs text-zinc-500">
+                <div className="px-2 py-10 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                   No conversations found
                 </div>
               ) : (
@@ -263,7 +260,7 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
                   return (
                     <button
                       type="button"
-                      className="group flex w-full items-center gap-2 rounded-md px-1.5 py-2 text-left transition hover:bg-white/10 active:scale-[0.99]"
+                      className="group flex w-full items-center gap-3 border border-transparent px-2 py-2.5 text-left transition-colors hover:border-border hover:bg-accent/40"
                       onClick={() => {
                         setSelectedConversation(item.id);
                         setConversationUserData(item);
@@ -274,22 +271,23 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
                         <img
                           src={profileImg}
                           alt={chatName}
-                          className="h-10 w-10 shrink-0 rounded-full object-cover text-xl font-bold text-zinc-500"
+                          className="h-9 w-9 shrink-0 object-cover grayscale"
                         />
                       ) : (
-                        <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d8d0b8] text-[11px] font-black uppercase text-black">
+                        <div className="relative flex h-9 w-9 shrink-0 items-center justify-center border border-border bg-secondary font-mono text-[11px] font-semibold uppercase">
                           {chatName?.charAt(0) || "U"}
-                          <span className="absolute bottom-[-1px] right-[-1px] h-2.5 w-2.5 rounded-full border-2 border-[#1d241b] bg-[#22c55e]" />
+                          <span className="absolute -bottom-px -right-px h-2 w-2 border border-background bg-foreground" />
                         </div>
                       )}
+
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-[11px] font-bold text-white">
+                          <p className="truncate text-xs font-medium text-foreground">
                             {chatName}
                           </p>
 
                           {item.lastmessageDate && (
-                            <span className="text-[8px] font-semibold uppercase text-zinc-300">
+                            <span className="shrink-0 font-mono text-[8px] uppercase tracking-[0.1em] text-muted-foreground">
                               {new Date(item.lastmessageDate).toLocaleTimeString(
                                 "en-IN",
                                 {
@@ -301,13 +299,13 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
                           )}
                         </div>
 
-                        <p className="mt-0.5 truncate text-[9px] font-medium text-zinc-400">
+                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                           {subtitle}
                         </p>
                       </div>
 
                       {unreadCount > 0 && (
-                        <div className="h-4 min-w-4 rounded-full bg-[#7c5cff] px-1 text-center text-[9px] font-bold leading-4 text-white">
+                        <div className="flex h-4 min-w-4 items-center justify-center bg-foreground px-1 font-mono text-[9px] font-semibold text-background">
                           {unreadCount}
                         </div>
                       )}
@@ -318,7 +316,7 @@ function Conversation({ setSelectedConversation, setConversationUserData }) {
             </div>
           </div>
 
-          <div className="border-t border-black/20 bg-[#1b2119] px-3 py-3">
+          <div className="border-t border-border bg-card px-3 py-3">
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <NavUser user={user} />

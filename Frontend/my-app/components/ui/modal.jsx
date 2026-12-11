@@ -1,5 +1,4 @@
 import React from "react";
-import { useState } from "react";
 
 function CustomModal({ open, setOpen }) {
   if (open) {
@@ -19,7 +18,7 @@ function CustomModal({ open, setOpen }) {
           className="fixed inset-0 z-50  px-4 "
         >
           <div
-            className="bottom-10 left-50  bg-white absolute  h-50 w-50"
+            className="absolute bottom-10 left-50 h-50 w-50 border border-border bg-background"
             onClick={(e) => {
               e.stopPropagation();
             }}

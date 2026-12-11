@@ -104,18 +104,22 @@ function ChatInput({
   return (
     <>
       {conversationData?.userDetails?.conversation_members?.is_left ? (
-        <div className="text-center text-sm font-semibold text-zinc-400">
+        <div className="py-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
           <p>
             You cannot message in this conversation as you are no longer a part
             of it.
           </p>
         </div>
       ) : (
-        <div className="flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-md bg-[#e7e5d8] px-4 shadow-sm">
-            <div className="flex items-center justify-center text-black/70 transition hover:text-black">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1 border border-border bg-transparent pl-1 transition-colors focus-within:border-foreground">
+            <div className="flex items-center justify-center text-muted-foreground transition-colors hover:text-foreground">
               <Dropdown
-                open={<Paperclip size={17} />}
+                open={
+                  <span className="flex h-9 w-9 items-center justify-center">
+                    <Paperclip size={16} />
+                  </span>
+                }
                 config={uploadConfig}
                 selectedConversation={selectedConversation}
                 setFiles={setFiles}
@@ -133,15 +137,15 @@ function ChatInput({
                   handleSendMessage();
                 }
               }}
-              placeholder="Type something here..."
-              className="h-11 flex-1 bg-transparent text-[12px] font-semibold text-black outline-none placeholder:text-zinc-600"
+              placeholder="Type a message..."
+              className="h-10 min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground/60"
             />
 
             <button
               type="button"
-              className="flex items-center justify-center text-black/60 transition hover:text-black"
+              className="flex h-9 w-9 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Mic size={17} />
+              <Mic size={16} />
             </button>
           </div>
 
@@ -149,9 +153,9 @@ function ChatInput({
             onClick={handleSendMessage}
             type="button"
             disabled={message.trim() === "" && (files?.length ?? 0) === 0}
-            className="flex h-11 w-11 items-center justify-center rounded-md bg-[#8a947f] text-white shadow-lg shadow-black/20 transition hover:bg-[#a6b19a] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center bg-foreground text-background transition-colors hover:bg-foreground/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
           >
-            <Send size={18} />
+            <Send size={16} />
           </button>
         </div>
       )}
