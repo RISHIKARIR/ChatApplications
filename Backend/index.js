@@ -17,6 +17,11 @@ import { Server } from "socket.io";
 import { initialiseSocket } from "./socket/index.js";
 import { AllTables } from "./models/relations.js";
 import { conversation_members } from "./models/conversation.js";
+import "./passport/passport.js"
+import { passport } from "./passport/passport.js";
+
+
+
 
 const app = express();
 const server = createServer(app);
@@ -45,6 +50,13 @@ async function init() {
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+
+
+
+app.use(passport.initialize());
+
+
+
 
 app.use(
   cors({

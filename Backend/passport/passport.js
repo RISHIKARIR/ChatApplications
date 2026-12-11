@@ -2,6 +2,7 @@ import passport from "passport";
 import { Strategy as GoogleStrategy, Strategy } from "passport-google-oauth20";
 import dotenv from "dotenv";
 import { createUser } from "../models/userModel.js";
+import { where } from "sequelize";
 dotenv.config();
 
 passport.use(
@@ -10,21 +11,35 @@ passport.use(
       clientID: process.env.CLIENT_ID,
       clientSecret: process.env.CLIENT_SECRET,
       callbackURL: process.env.GOOGLE_CALLBACK_URL,
-      passReqToCallback : true
+      // passReqToCallback : true
     },
     async function (accessToken, refreshToken, profile, cb) {
-      await createUser.findOrCreate({ googleId: profile.id }, function (err, user) {
-        return cb(err, user);
+
+      console.log(profile,"feosfoirfhiorhoui")
+
+      try{
+    const [user,created] =  await createUser.findOrCreate({
+        where : {
+          google_id : profile.id
+        },
+        defaults : {
+          name : profile.displayName,
+          email : profile.emails[0].value
+        }
       });
+
+      return cb(null,user);
+
+
+    }catch(err){
+      console.log("Google Auth error : ",err)
+      return;
+    }
+
     },
   ),
 );
 
 
-passport.serializeUser(function(user,cb){
-cb(null,user);
-})
 
-passport.deserializeUser(function(user,cb){
-cb(user,null);
-})
+export { passport };

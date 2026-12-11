@@ -43,10 +43,6 @@ export const GenerateNewAccess = async (req,res)=>{
     })
 
 
-    console.log(user,"user hai");
-    console.log(token,"token hai");
-    console.log(user,"userrrrr")
-
     const comparedToken = await bcrypt.compare(token,user.refreshtoken);
 
 

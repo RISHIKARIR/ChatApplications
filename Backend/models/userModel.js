@@ -38,7 +38,7 @@ import { conversation } from "./conversation.js";
     },
     password: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     refreshtoken: {
       type: DataTypes.STRING,
