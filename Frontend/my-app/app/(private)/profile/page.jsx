@@ -9,12 +9,12 @@ import {
   User,
   SquarePen,
 } from "lucide-react";
-import { Apifetch } from "../../../lib/apifetch";
+import { Apifetch } from "@/lib/apifetch";
 import { toast } from "sonner";
-import { userAuthContext } from "../../context/authContext";
-import { profileUser } from "../../config/profile";
+import { userAuthContext } from "@/context/authContext";
+import { profileUser } from "@/config/profile";
 import { Spinner } from "@/components/ui/spinner";
-import { useImageUpload } from "../../../hooks/usePreviewImage";
+import { useImageUpload } from "@/hooks/usePreviewImage";
 
 const labelClass =
   "font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground";

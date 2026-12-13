@@ -1,7 +1,7 @@
 "use client";
 
-import Conversations from "../../components/conversation";
-import ChatArea from "../../components/chatArea/chatarea";
+import Conversations from "@/components/chat/ConversationList";
+import ChatArea from "@/components/chat/ChatArea";
 import { useEffect, useRef, useState } from "react";
 
 const ChatSectionPage = () => {

@@ -4,10 +4,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { ModalProvider } from "./context/modalContext";
-import NewConvoModal from "./components/newConvoModal";
-import { Authprovider } from "./context/authContext";
-import { SocketProvider } from "./context/socketContext";
+import { ModalProvider } from "@/context/modalContext";
+import NewConvoModal from "@/components/modals/NewConversationModal";
+import { Authprovider } from "@/context/authContext";
+import { SocketProvider } from "@/context/socketContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 

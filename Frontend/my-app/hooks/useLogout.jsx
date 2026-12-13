@@ -1,8 +1,8 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useContext } from "react";
-import { SocketContext } from "../app/context/socketContext";
-import { Apifetch } from "../lib/apifetch";
+import { SocketContext } from "@/context/socketContext";
+import { Apifetch } from "@/lib/apifetch";
 
 function useLogout() {
   const router = useRouter();
