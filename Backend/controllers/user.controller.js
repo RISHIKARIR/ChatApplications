@@ -2,7 +2,6 @@ import { createUser } from "../models/userModel.js";
 import { uploadTocloudinary } from "../utils/uploadToCloudinary.js";
 
 export const ProfileSave = async (req, res) => {
-
   try {
     console.log("reqfile", req.body);
 
@@ -11,15 +10,13 @@ export const ProfileSave = async (req, res) => {
     const updateFields = {};
 
     let Profile_img;
-    if ( req.file && Object.keys(req.file).length > 0) {
+    if (req.file && Object.keys(req.file).length > 0) {
       Profile_img = await uploadTocloudinary(req.file.buffer, "profile-image");
     }
 
-
-
     if (Profile_img != null || Profile_img != undefined) {
       updateFields.Profile_img = Profile_img.url;
-    }else {
+    } else {
       updateFields.Profile_img = "";
     }
 
@@ -50,15 +47,24 @@ export const ProfileSave = async (req, res) => {
         data: updateFields,
       });
     }
-
-
-
   } catch (err) {
-    console.log(err, "error hai");
+    if (err.errors[0].message == "email must be unique") {
+      return res.status(500).json({
+        message: "Email address not available",
+        success: false,
+      });
+    }
+
     return res.status(500).json({
-      message: "Something went wrong",
+      message:
+        "Some Error occured while processing your request,Please try Again after sometime",
       success: false,
-      error: err,
     });
   }
+
+  return res.status(500).json({
+    message: "Something went wrong",
+    success: false,
+    error: err,
+  });
 };

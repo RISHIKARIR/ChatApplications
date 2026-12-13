@@ -148,8 +148,6 @@ export const initialiseSocket = (io) => {
           let isReceiverInChat  = false;
 
 
-          console.log(conversationId,"nnnfnfnifni")
-
           for (let i = 0; i < receiverIds.length; i++) {
             if (onlineMembers.has(Number(receiverIds[i]))) {
               isReceiverOnline = true;
@@ -160,10 +158,6 @@ export const initialiseSocket = (io) => {
             }
 
           }
-
-          console.log([...inChatUsers],"chat usersssss");
-          console.log(isReceiverInChat,"fjiffif");
-
 
           if(isReceiverInChat){
              await messageModel.update(

@@ -2,7 +2,7 @@ import passport from "passport";
 import { Strategy as GoogleStrategy, Strategy } from "passport-google-oauth20";
 import dotenv from "dotenv";
 import { createUser } from "../models/userModel.js";
-import { where } from "sequelize";
+import { Op, where } from "sequelize";
 dotenv.config();
 
 passport.use(
@@ -15,12 +15,15 @@ passport.use(
     },
     async function (accessToken, refreshToken, profile, cb) {
 
-      console.log(profile,"feosfoirfhiorhoui")
+      console.log(profile,"feosfoirfhiorhoui");
 
       try{
     const [user,created] =  await createUser.findOrCreate({
         where : {
-          google_id : profile.id
+          [Op.or] : [
+          {google_id : profile.id},
+          {email : profile.emails[0].value}
+          ]
         },
         defaults : {
           name : profile.displayName,

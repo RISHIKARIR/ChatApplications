@@ -17,6 +17,7 @@ import { Server } from "socket.io";
 import { initialiseSocket } from "./socket/index.js";
 import { AllTables } from "./models/relations.js";
 import { conversation_members } from "./models/conversation.js";
+import "./models/payments.js"
 import "./passport/passport.js"
 import { passport } from "./passport/passport.js";
 
@@ -79,6 +80,9 @@ app.use("/user", groupRoute);
 app.use("/user/media", mediaRoute);
 
 app.use("/auth", authRoutes);
+
+// app.use("/api",)
+
 
 // export const  server = http.createServer(app);
 
