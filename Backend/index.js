@@ -20,7 +20,7 @@ import { conversation_members } from "./models/conversation.js";
 import "./models/payments.js"
 import "./passport/passport.js"
 import { passport } from "./passport/passport.js";
-
+import PaymentRoutes from "./routes/paymentRoute.js"
 
 
 
@@ -81,7 +81,7 @@ app.use("/user/media", mediaRoute);
 
 app.use("/auth", authRoutes);
 
-// app.use("/api",)
+app.use("/api",PaymentRoutes)
 
 
 // export const  server = http.createServer(app);

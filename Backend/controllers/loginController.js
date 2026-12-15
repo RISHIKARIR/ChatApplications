@@ -43,7 +43,7 @@ export const login = async (req, res) => {
       },
       process.env.JWT_ACCESS_SECRET_KEY,
       {
-        expiresIn: "15m",
+        expiresIn: "50m",
       },
     );
 

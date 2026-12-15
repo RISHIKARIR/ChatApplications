@@ -8,7 +8,8 @@ export const payment = seq.define("payment",{
     id : {
         type : DataTypes.INTEGER,
         allowNull : false,
-        primaryKey : true
+        primaryKey : true,
+        autoIncrement : true
     },
     userId : {
         type : DataTypes.INTEGER,
@@ -20,7 +21,8 @@ export const payment = seq.define("payment",{
     },
     paymentId : {
         type : DataTypes.STRING,
-        unique : true
+        unique : true,
+        allowNull : true
     },
     amount : {
         type : DataTypes.INTEGER,
