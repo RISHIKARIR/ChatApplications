@@ -1,9 +1,5 @@
-import React from 'react'
+import PremiumPage from "@/components/premium/page";
 
-function page() {
-  return (
-    <div>page</div>
-  )
+export default function Page() {
+  return <PremiumPage />;
 }
-
-export default page

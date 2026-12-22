@@ -84,7 +84,7 @@ export function NavUser({ user }) {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
-                <Link href={"/profile"} className="flex items-center gap-2">
+                <Link href={"/premium"} className="flex items-center gap-2">
                   <IconPremiumRights />
                   Go Pro
                 </Link>
