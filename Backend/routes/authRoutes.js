@@ -30,7 +30,6 @@ router.get(
   }),
   async function (req, res) {
     const refreshToken = signRefreshToken(req.user);
-    console.log(refreshToken,"vmijgeiojgiojerio")
 
     const hashedtoken = await bcrypt.hash(refreshToken, 10);
 

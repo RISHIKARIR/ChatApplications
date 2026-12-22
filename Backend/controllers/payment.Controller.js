@@ -7,6 +7,7 @@ import { payment } from "../models/payments.js";
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,
+  
 });
 
 export const CreateOrder = async (req, res) => {
@@ -18,18 +19,14 @@ export const CreateOrder = async (req, res) => {
         receipt : `order_receipt_${Date.now()}`,        
     })
     
-
-
-
-
     
-    await payment.create({
+ await payment.create({
         userId : req.user.id,
         orderId : order.id,
         amount,
         status : order.status
     })
-    
+  
     res.json({
         orderId : order.id,
         amount : order.amount,

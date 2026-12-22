@@ -10,8 +10,8 @@ import crypto from "crypto"
 
 router.post("/payment/create-order",verifytoken,CreateOrder);
 router.post("/payment/verify",verifytoken,async(req,res)=>{
-    const {order_id,payment_id,signature} = req.body;
-
+    const { order_id,payment_id,signature } = req.body;
+    
     const expected = crypto.createHmac("sha256",process.env.RAZORPAY_KEY_SECRET)
 
     const updated = expected.update(order_id + "|" + payment_id)
