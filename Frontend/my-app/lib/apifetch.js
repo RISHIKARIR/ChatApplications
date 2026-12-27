@@ -5,9 +5,14 @@ export async function Apifetch(url, options = {}) {
 
   const defaultHeaders = isFormData ? {} : { "content-type": "application/json" };
   const headers = {
+    "ngrok-skip-browser-warning": "true",
     ...defaultHeaders,
     ...(options?.headers || {}),
   };
+
+
+  console.log(BaseUrl,"Base urlll");
+
 
   let response = await fetch(`${BaseUrl}/${url}`, {
     ...options,

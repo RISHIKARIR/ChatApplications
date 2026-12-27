@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["hankie-until-cassette.ngrok-free.dev", "*.ngrok-free.dev"],
   images: {
     remotePatterns: [
       {

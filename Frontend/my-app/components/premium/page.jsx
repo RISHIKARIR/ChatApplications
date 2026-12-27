@@ -1,131 +1,101 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   BadgeCheck,
   Check,
   Crown,
-  Shield,
-  Sparkles,
-  Zap,
-  ArrowLeft,
-  ArrowRight,
+  Eye,
+  Globe,
+  MessageSquare,
+  ShieldCheck,
   Terminal,
+  Users,
+  UserRound,
 } from "lucide-react";
-import { Apifetch } from "@/lib/apifetch";
-import { useEffect } from "react";
 
-const perks = [
+const visiblePlaces = [
   {
-    icon: BadgeCheck,
-    title: "Verified Pro Badge",
-    description:
-      "Stand out in every lobby, squad, and chat thread with an exclusive Pro badge next to your gamertag.",
+    icon: UserRound,
+    title: "Your profile",
+    description: "Pinned beside your name on your profile card and account header.",
   },
   {
-    icon: Zap,
-    title: "Priority Signal Routing",
-    description:
-      "Faster message delivery, priority room access, and zero throttling during peak hours.",
+    icon: MessageSquare,
+    title: "Every chat",
+    description: "Shown next to your name in direct messages and group conversations.",
   },
   {
-    icon: Shield,
-    title: "Enhanced Privacy Vault",
-    description:
-      "Unlock advanced stealth controls, custom status indicators, and extended session security.",
+    icon: Users,
+    title: "Member lists",
+    description: "Visible to everyone browsing group members and conversation lists.",
   },
   {
-    icon: Sparkles,
-    title: "Custom Profile Flair",
-    description:
-      "Personalize your operator card with Pro-only accents, frames, and highlight styles.",
+    icon: Globe,
+    title: "Search results",
+    description: "Carries over wherever your name appears across the workspace.",
   },
 ];
 
-const freeFeatures = [
-  "Standard gamertag & profile",
-  "Access to public & squad chats",
-  "Core end-to-end messaging",
-  "Standard file & media sharing",
+const membershipDetails = [
+  { label: "Plan", value: "Premium Member" },
+  { label: "Status", value: "Active", highlight: true },
+  { label: "Badge", value: "Blue Verified" },
+  { label: "Visibility", value: "Public to everyone" },
 ];
 
-const proFeatures = [
-  "Exclusive Pro Badge on profile & chat",
-  "Priority signal & room access",
-  "Extended message & media history",
-  "Custom operator card styling",
-  "Early access to new features",
-];
+function SectionLabel({ children }) {
+  return (
+    <div className="mb-4 flex items-center gap-3">
+      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+        {children}
+      </span>
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
+function BlueCheck({ className = "h-4 w-4" }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-[#2563eb] text-white shadow-[0_0_10px_rgba(37,99,235,0.6)] ${className}`}
+      aria-label="Premium badge"
+    >
+      <Check size={9} strokeWidth={3} />
+    </span>
+  );
+}
+
+function PremiumTag({ compact = false }) {
+  return (
+    <span className="inline-flex items-center gap-1 border border-[#3b82f6]/60 bg-[#2563eb] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_0_12px_rgba(37,99,235,0.35)]">
+      <BadgeCheck size={compact ? 10 : 11} />
+      {compact ? "Pro" : "Premium"}
+    </span>
+  );
+}
+
+function AvatarWithBadge({ initials = "OP", size = "lg" }) {
+  const dimensions = size === "sm" ? "h-9 w-9 text-[11px]" : "h-12 w-12 text-sm";
+  const badgeSize = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
+
+  return (
+    <div className="relative shrink-0">
+      <div
+        className={`flex ${dimensions} items-center justify-center border border-[#3b82f6]/50 bg-card font-mono font-semibold`}
+      >
+        {initials}
+      </div>
+      <span className="absolute -bottom-1 -right-1 border-2 border-background rounded-full">
+        <BlueCheck className={badgeSize} />
+      </span>
+    </div>
+  );
+}
 
 export default function PremiumPage() {
-  const [isLoading, setisLoading] = useState(false);
-
-  async function startPayment() {
-    try {
-      setisLoading(true);
-
-      const response = await Apifetch(`api/payment/create-order`, {
-        method: "POST",
-      });
-
-      setisLoading(true);
-
-      const data = await response.json();
-
-      const options = {
-        key: data.keyId,
-        amount: data.amount,
-        currency: data.order.currency,
-        order_id: data.orderId,
-        handler: async (response) => {
-          try {
-            const response = await Apifetch(`api/payment/verify`, {
-              method: "POST",
-              body: {
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-              },
-            });
-          } catch (err) {
-            console.log(err, "Error in start Payment");
-            setisLoading(false);
-          }
-        },
-      };
-
-      const rzp = new window.Razorpay(options);
-
-      rzp.open();
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setisLoading(false);
-    }
-  }
-
-  function loadsript(src) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-
-      script.onload = () => {
-        resolve(true);
-      };
-
-      script.onerror = () => {
-        reject(false);
-      };
-
-      document.body.appendChild(script);
-    });
-  }
-
-  useEffect(() => {
-    loadsript("https://checkout.razorpay.com/v1/checkout.js");
-  }, []);
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
@@ -139,10 +109,10 @@ export default function PremiumPage() {
             Back to Chat
           </Link>
 
-          <div className="flex items-center gap-2 border border-border px-3 py-1.5">
-            <Terminal size={12} className="text-muted-foreground" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Pro Membership
+          <div className="flex items-center gap-2 border border-[#3b82f6]/50 bg-[#2563eb]/10 px-3 py-1.5">
+            <BlueCheck className="h-3.5 w-3.5" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#93c5fd]">
+              Premium Active
             </span>
           </div>
         </div>
@@ -150,203 +120,235 @@ export default function PremiumPage() {
         {/* Hero */}
         <section className="mt-10 grid grid-cols-1 gap-8 border border-border bg-card p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              <Crown size={12} className="text-foreground" />
-              Upgrade Protocol
+            <div className="inline-flex items-center gap-2 border border-[#3b82f6]/50 bg-[#2563eb]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#93c5fd]">
+              <Crown size={12} />
+              Premium Membership
             </div>
 
             <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-              Unlock your{" "}
-              <span className="underline decoration-border underline-offset-4">
-                Pro Badge
-              </span>
+              Your blue badge is{" "}
+              <span className="text-[#60a5fa]">live</span>
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Elevate your presence across every channel. Pro members receive a
-              verified Pro badge next to their name, priority routing, and
-              exclusive customization perks.
+              You&apos;re a premium member. Your blue verified badge is attached
+              to your profile and visible to everyone in Pixel Chat — in chats,
+              member lists, and wherever your name appears.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                onClick={startPayment}
-                type="button"
-                disabled={isLoading ? true : false}
-                className={`inline-flex h-11 items-center justify-center gap-2 ${isLoading ? "bg-gray-400" : "bg-foreground"}   px-6 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-background transition-colors hover:bg-foreground/90`}
-              >
-                Get Pro Access
-                <ArrowRight size={14} />
-              </button>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                Instant badge activation
+              <div className="inline-flex h-11 items-center gap-2.5 border border-[#3b82f6]/50 bg-[#2563eb]/15 px-4">
+                <BadgeCheck size={16} className="text-[#60a5fa]" />
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#bfdbfe]">
+                  Verified Premium
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                <Eye size={12} />
+                Visible to everyone
               </span>
             </div>
           </div>
 
-          {/* Badge Preview Card */}
+          {/* Profile preview */}
           <div className="lg:col-span-5">
             <div className="border border-border bg-background p-5">
               <div className="flex items-center justify-between border-b border-border pb-3">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  Badge Preview
+                  Your Profile
                 </span>
-                <span className="h-2 w-2 rounded-full bg-foreground" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#93c5fd]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#3b82f6]" />
+                  Badge On
+                </span>
               </div>
 
               <div className="mt-5 flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-border bg-card font-mono text-sm font-semibold">
-                  OP
-                </div>
+                <AvatarWithBadge />
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-semibold">
                       Operator_01
                     </span>
-                    <span className="inline-flex items-center gap-1 border border-foreground bg-foreground px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-background">
-                      <BadgeCheck size={11} />
-                      PRO
-                    </span>
+                    <PremiumTag />
                   </div>
                   <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Verified Pro Member
+                    Verified Premium Member
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-border pt-4">
+              <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  &ldquo;Ready for the next match. Squad up in channel
-                  #04.&rdquo;
+                  &ldquo;Ready for the next match. Squad up in channel #04.&rdquo;
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Perks Grid */}
+        {/* Badge in the wild */}
         <section className="mt-10">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-              Pro Capabilities
-            </span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          <SectionLabel>Where Everyone Sees Your Badge</SectionLabel>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {perks.map((perk) => {
-              const Icon = perk.icon;
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {/* Chat message */}
+            <div className="flex flex-col border border-border bg-card">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  01 / Chat Message
+                </span>
+                <Eye size={12} className="text-muted-foreground" />
+              </div>
+              <div className="flex-1 p-4">
+                <div className="border border-border bg-background p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold">Operator_01</span>
+                    <PremiumTag compact />
+                    <span className="ml-auto font-mono text-[8px] text-muted-foreground">
+                      10:42
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    Joined the squad — let&apos;s run it.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Member list */}
+            <div className="flex flex-col border border-border bg-card">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  02 / Member List
+                </span>
+                <Eye size={12} className="text-muted-foreground" />
+              </div>
+              <div className="flex-1 p-4">
+                <div className="flex items-center gap-3 border border-border bg-background px-3 py-2.5">
+                  <AvatarWithBadge initials="OP" size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-xs font-medium">
+                        Operator_01
+                      </span>
+                      <BlueCheck className="h-3.5 w-3.5" />
+                    </div>
+                    <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#93c5fd]">
+                      Premium Member
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center gap-3 px-3 py-2 opacity-50">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-border bg-secondary font-mono text-[11px]">
+                    GS
+                  </div>
+                  <span className="text-xs text-muted-foreground">Guest_02</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Profile header */}
+            <div className="flex flex-col border border-border bg-card">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  03 / Public Profile
+                </span>
+                <Eye size={12} className="text-muted-foreground" />
+              </div>
+              <div className="flex-1 p-4">
+                <div className="border border-border bg-background p-3">
+                  <div className="flex items-center gap-3">
+                    <AvatarWithBadge initials="OP" size="sm" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-xs font-semibold">
+                          Operator_01
+                        </span>
+                        <BlueCheck className="h-3.5 w-3.5" />
+                      </div>
+                      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                        @operator_01
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#93c5fd]">
+                    <ShieldCheck size={11} />
+                    Blue badge shown to all members
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Visibility details */}
+        <section className="mt-10">
+          <SectionLabel>Public Visibility</SectionLabel>
+
+          <div className="grid grid-cols-1 border border-border bg-card sm:grid-cols-2">
+            {visiblePlaces.map((place) => {
+              const Icon = place.icon;
               return (
                 <div
-                  key={perk.title}
-                  className="border border-border bg-card p-5 transition-colors hover:border-foreground/50"
+                  key={place.title}
+                  className="flex items-start gap-3 border-b border-border p-5 last:border-b-0 sm:odd:border-r sm:[&:nth-last-child(2)]:border-b-0"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center border border-border bg-background">
-                      <Icon size={15} />
-                    </div>
-                    <h2 className="text-sm font-semibold">{perk.title}</h2>
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#3b82f6]/40 bg-[#2563eb]/10 text-[#60a5fa]">
+                    <Icon size={15} />
                   </div>
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                    {perk.description}
-                  </p>
+                  <div>
+                    <h2 className="text-sm font-semibold">{place.title}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {place.description}
+                    </p>
+                  </div>
                 </div>
               );
             })}
           </div>
+
+          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            Your badge is public by default — anyone in Pixel Chat can see it.
+          </p>
         </section>
 
-        {/* Plan Comparison */}
+        {/* Membership details */}
         <section className="mt-10">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-              Membership Tiers
-            </span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          <SectionLabel>Membership Status</SectionLabel>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Standard */}
-            <div className="flex flex-col justify-between border border-border bg-card p-6">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                    Standard
-                  </span>
-                  <span className="border border-border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                    Current
-                  </span>
+          <div className="border border-border bg-card p-5 sm:p-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {membershipDetails.map((detail) => (
+                <div key={detail.label} className="border-l border-border pl-4">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                    {detail.label}
+                  </p>
+                  <p
+                    className={`mt-2 flex items-center gap-2 text-sm font-semibold ${
+                      detail.highlight ? "text-[#60a5fa]" : ""
+                    }`}
+                  >
+                    {detail.highlight && (
+                      <span className="h-2 w-2 rounded-full bg-[#3b82f6] shadow-[0_0_8px_rgba(59,130,246,0.8)]" />
+                    )}
+                    {detail.value}
+                  </p>
                 </div>
-
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-semibold">$0</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                    / month
-                  </span>
-                </div>
-
-                <ul className="mt-6 space-y-3">
-                  {freeFeatures.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-xs text-muted-foreground"
-                    >
-                      <Check size={14} className="mt-0.5 shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                disabled
-                className="mt-8 flex h-11 w-full cursor-not-allowed items-center justify-center border border-border bg-transparent px-4 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground opacity-50"
-              >
-                Active Plan
-              </button>
+              ))}
             </div>
 
-            {/* Pro */}
-            <div className="flex flex-col justify-between border border-foreground bg-card p-6">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em]">
-                    Pro Operator
-                  </span>
-                  <span className="inline-flex items-center gap-1 bg-foreground px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-background">
-                    <Crown size={10} />
-                    Recommended
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-semibold">$9</span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                    / month
-                  </span>
-                </div>
-
-                <ul className="mt-6 space-y-3">
-                  {proFeatures.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-xs text-foreground"
-                    >
-                      <Check size={14} className="mt-0.5 shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                <Terminal size={12} />
+                Badge synced across all sessions
               </div>
-
-              <button
-                type="button"
-                className="mt-8 flex h-11 w-full items-center justify-center gap-2 bg-foreground px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-background transition-colors hover:bg-foreground/90"
+              <Link
+                href="/profile"
+                className="inline-flex h-9 items-center gap-2 border border-border px-4 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-[#3b82f6]/60 hover:text-[#93c5fd]"
               >
-                Upgrade to Pro
-                <ArrowRight size={14} />
-              </button>
+                View profile
+              </Link>
             </div>
           </div>
         </section>
