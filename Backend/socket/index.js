@@ -13,7 +13,7 @@ let inChatUsers = new Map();
 
 export const initialiseSocket = (io) => {
   io.on("connection", (socket) => {
-    console.log("user is connected", socket.id, socket.handshake.query.UserId);
+
     const userId = Number(socket.handshake.query.UserId);
     socket.join(userId);
     socket.on("join_conversation", async (conversationId) => {
@@ -30,8 +30,6 @@ export const initialiseSocket = (io) => {
 
     onlineMembers.get(userId).add(socket.id);
 
-    console.log(onlineMembers, "onlineeee");
-
     const currentOnlineMembers = [...onlineMembers.keys()];
 
     socket.emit("onlineUsers", {
@@ -43,8 +41,6 @@ export const initialiseSocket = (io) => {
       userId,
       response: "Online User",
     });
-
-    console.log(currentOnlineMembers, "Currrrrrr");
 
     socket.on(
       "send_message",

@@ -1,4 +1,5 @@
 import { Op } from "sequelize";
+import "../models/relations.js";
 import { conversation, groupTable } from "../models/conversation.js";
 import { conversation_members } from "../models/conversation.js";
 import { createUser } from "../models/userModel.js";

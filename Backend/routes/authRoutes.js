@@ -33,7 +33,7 @@ router.get(
 
     const hashedtoken = await bcrypt.hash(refreshToken, 10);
 
-    await createUser.update(
+  const [updated] =   await createUser.update(
       {
         refreshtoken: hashedtoken,
       },
@@ -41,6 +41,10 @@ router.get(
         where: { id: req.user.id },
       },
     );
+
+
+    console.log(refreshToken,"jdofihfeiuhiufh")
+
     res.cookie("refreshtoken", refreshToken, refreshTokenOptions);
     res.redirect(`${process.env.CLIENT_URL}/ChatSection`);
   },

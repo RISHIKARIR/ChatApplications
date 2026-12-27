@@ -28,7 +28,7 @@ export const markPendingMessages = async (io, userId) => {
 
   const unDeliveredMessages = messages.map((item) => item.id);
 
-   await messageModel.update(
+  await messageModel.update(
     { isDelivered: true },
     {
       where: {
@@ -39,35 +39,19 @@ export const markPendingMessages = async (io, userId) => {
     },
   );
 
-  const messagesPerSender = {}
+  const messagesPerSender = {};
 
-console.log(messages,"ferefrfrf");
-
-  for(let Message of messages){
-    if(!messagesPerSender[Message.senderId]){
-        messagesPerSender[Message.senderId] = []
+  for (let Message of messages) {
+    if (!messagesPerSender[Message.senderId]) {
+      messagesPerSender[Message.senderId] = [];
     }
 
-      messagesPerSender[Message.senderId].push(Message.id);
-    
+    messagesPerSender[Message.senderId].push(Message.id);
   }
 
-
-  for(const Sender in messagesPerSender){
-    io.to(String(Sender)).emit("delivered_messages",{
-        messageIds : messagesPerSender[Sender]
-
-    })
-
-
-
+  for (const Sender in messagesPerSender) {
+    io.to(String(Sender)).emit("delivered_messages", {
+      messageIds: messagesPerSender[Sender],
+    });
   }
-
-
-
-
-
-
-
-
 };

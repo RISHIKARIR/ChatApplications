@@ -11,13 +11,14 @@ import { createUser } from "../models/userModel.js"
 
 export const GenerateNewAccess = async (req,res)=>{
 
+
     const token = req.cookies.refreshtoken;
 
     try {
 
     if(!token){
 
-        console.log("token pe ftaa");
+        console.log("Refresh pe ftaaa");
         return res.status(401).json({
         message : "Refresh token expired or Token Invalid",
         success : false,

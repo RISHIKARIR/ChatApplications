@@ -15,7 +15,7 @@ passport.use(
     },
     async function (accessToken, refreshToken, profile, cb) {
 
-      console.log(profile,"feosfoirfhiorhoui");
+     
 
       try{
     const [user,created] =  await createUser.findOrCreate({

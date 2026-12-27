@@ -15,11 +15,10 @@ import { redis } from "./db/redis.js";
 import http, { createServer } from "http";
 import { Server } from "socket.io";
 import { initialiseSocket } from "./socket/index.js";
-import { AllTables } from "./models/relations.js";
-import { conversation_members } from "./models/conversation.js";
 import "./models/payments.js"
 import "./passport/passport.js"
 import { passport } from "./passport/passport.js";
+import { webhook_events } from "./models/payments.js";
 import PaymentRoutes from "./routes/paymentRoute.js"
 
 
@@ -27,9 +26,11 @@ import PaymentRoutes from "./routes/paymentRoute.js"
 const app = express();
 const server = createServer(app);
 
+const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:3000"].filter(Boolean);
+
 export const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL,
+    origin: allowedOrigins,
     credentials: true,
   },
 });
@@ -61,9 +62,9 @@ app.use(passport.initialize());
 
 app.use(
   cors({
-    origin: [process.env.CLIENT_URL],
+    origin: allowedOrigins,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   }),
 );
 

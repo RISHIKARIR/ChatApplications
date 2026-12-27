@@ -44,6 +44,11 @@ import { conversation } from "./conversation.js";
       type: DataTypes.STRING,
       allowNull: true,
     },
+    isPremium: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
 
   { tableName: "user_table" },

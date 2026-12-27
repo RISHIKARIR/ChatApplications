@@ -1,35 +1,24 @@
-import express from "express"
-import { CreateOrder } from "../controllers/payment.Controller.js";
+import express from "express";
+import { CreateOrder, verifyPayment } from "../controllers/payment.Controller.js";
 import { verifytoken } from "../middlewares/auth.middlewares.js";
-import crypto from "crypto"
+import crypto from "crypto";
+import { payment } from "../models/payments.js";
+import { seq } from "../db/db.js";
+import { createUser } from "../models/userModel.js";
+import { validateSignature } from "../middlewares/validateSignature.js";
+import { razorpayWebhook } from "../controllers/payment.Controller.js";
 
+const router = express.Router();
 
- const router = express.Router();
-
-
-
-router.post("/payment/create-order",verifytoken,CreateOrder);
-router.post("/payment/verify",verifytoken,async(req,res)=>{
-    const { order_id,payment_id,signature } = req.body;
-    
-    const expected = crypto.createHmac("sha256",process.env.RAZORPAY_KEY_SECRET)
-
-    const updated = expected.update(order_id + "|" + payment_id)
-
-    const expectedHex = updated.digest("hex");
-
-    if(expectedHex == signature){
-        return res.json({
-            success : true
-        });
-    }else{
-        return res.json({
-            success : false
-        })
-    }
+router.post("/payment/create-order", verifytoken, CreateOrder);
+router.post("/payment/verify", verifytoken,verifyPayment);
+router.post("/payment/webhook",validateSignature,razorpayWebhook)
 
 
 
-})
+
 
 export default router;
+
+
+
