@@ -15,6 +15,6 @@ export const signRefreshToken = (user)=>{
 export const refreshTokenOptions = {
     httpOnly : false,
     secure : process.env.NODE_ENV === "production",
-    samesite : "lax",
+    samesite : "none",
     maxAge : 7 * 24 * 60 * 60 * 1000
 }
