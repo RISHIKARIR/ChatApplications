@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken"
 
 
 export const signAccessToken = (user)=>{
-jwt.sign({email : user.email},process.env.JWT_ACCESS_SECRET_KEY,{expiresIn : "15m"})
+return jwt.sign({email : user.email},process.env.JWT_ACCESS_SECRET_KEY,{expiresIn : "15m"})
 }
 
 
@@ -13,8 +13,8 @@ export const signRefreshToken = (user)=>{
 
 
 export const refreshTokenOptions = {
-    httpOnly : false,
+    httpOnly : true,
     secure : process.env.NODE_ENV === "production",
-    samesite : "none",
+    sameSite : "none",
     maxAge : 7 * 24 * 60 * 60 * 1000
 }
